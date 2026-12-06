@@ -12,12 +12,15 @@
     "apps/*"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p tsconfig.scripts.json && npm --workspace @livery/api run typecheck",
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p tsconfig.scripts.json && npm --workspace @livery/api run typecheck && npm --workspace @livery/web run typecheck",
+    "build": "npm --workspace @livery/web run build",
     "test": "vitest run",
     "test:unit": "vitest run packages/shared apps/api",
     "test:probes": "vitest run scripts",
     "dev:api": "npm --workspace @livery/api run dev",
+    "dev:web": "npm --workspace @livery/web run dev",
     "start:api": "npm --workspace @livery/api run start",
+    "start:web": "npm --workspace @livery/web run start",
     "bootstrap:hedera": "tsx scripts/01-bootstrap-hedera.ts",
     "bootstrap:ens": "tsx scripts/02-bootstrap-ens-erc8004.ts",
     "bootstrap:bloxchain": "tsx scripts/03-bootstrap-bloxchain.ts",
