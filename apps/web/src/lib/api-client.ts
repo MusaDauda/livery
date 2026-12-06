@@ -2,10 +2,12 @@
 
 /**
  * Typed REST & Server-Sent Events client for the Livery Guild Engine (:4020).
+ * Preserves legacy exports while exposing all Studio v4 live multi-chain routes.
  */
 
 import type {
   AgentLiveryCard,
+  AgentRole,
   EvolutionPruningReceipt,
   LiveMarketSnapshot,
   RoundAuditBundle,
@@ -161,6 +163,328 @@ export interface Raw402ProbeResult {
   probedAtIso: string;
 }
 
+/* ---------- Studio v4 Live Multi-Chain DTOs ---------- */
+
+export interface MarketQuoteResponse {
+  amountInHbar: number;
+  estimatedOutSauce: number;
+  unitSaucePerHbar?: number;
+  hbarUsd: number;
+  sauceUsd: number;
+  hbarSauceRatio: number;
+  amountInUsd: number;
+  estimatedOutUsd: number;
+  routerUsed: 'SAUCERSWAP_V2' | 'SAUCERSWAP_V1' | 'API_FALLBACK' | string;
+  estimatedSlippageBps: number;
+  maxSlippageBps: number;
+  withinSlippageCap: boolean;
+  supraPriceUsdt: number | null;
+  supraPairLabel: string | null;
+  poolAddress: string;
+  fetchedAtIso: string;
+}
+
+export interface ExecuteSignalRequest {
+  scoutLabel?: string;
+  amountInHbar?: number;
+  maxSlippageBps?: number;
+  simulateSlippageStress?: boolean;
+  signalOnly?: boolean;
+  skipSwap?: boolean;
+  externalBuyerAccountId?: string;
+  externalBuyerPrivateKey?: string;
+}
+
+export interface AgentProfileMetaDto {
+  creatorName: string;
+  creatorEns: string;
+  creatorHandle?: string;
+  avatarUrl: string;
+  bannerUrl?: string;
+  category: string;
+  pair: string;
+  return30dPct: number;
+  winRatePct: number;
+  feeHbar: number;
+  creatorSharePct: number;
+  protocolSharePct?: number;
+  accentColor: string;
+  pitch: string;
+  callsCount?: number;
+  approvedCallsCount?: number;
+  royaltiesHbar?: number;
+  royaltyEarnedHbar?: number;
+  protocolFeeEarnedHbar?: number;
+  sparkline?: number[];
+  sparkline30d?: number[];
+  isUserCreated?: boolean;
+}
+
+export interface AgentProfileCardDto extends AgentLiveryCard {
+  profile?: AgentProfileMetaDto;
+  creatorName?: string;
+  creatorEns?: string;
+  creatorHandle?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  category?: string;
+  pair?: string;
+  return30dPct?: number;
+  winRatePct?: number;
+  feeHbar?: number;
+  creatorSharePct?: number;
+  protocolSharePct?: number;
+  accentColor?: string;
+  pitch?: string;
+  callsCount?: number;
+  approvedCallsCount?: number;
+  royaltiesHbar?: number;
+  royaltyEarnedHbar?: number;
+  protocolFeeEarnedHbar?: number;
+  sparkline?: number[];
+  sparkline30d?: number[];
+  isUserCreated?: boolean;
+  explorerUrls?: Record<string, string | undefined>;
+}
+
+export interface AgentProfilesResponse {
+  parentDomain: string;
+  resolvedAtBlock: string;
+  universalResolver: string;
+  cards: AgentProfileCardDto[];
+  fetchedAtIso: string;
+}
+
+export interface EnsHandleCheckResponse {
+  available: boolean;
+  label: string;
+  ensName: string;
+  parentDomain: string;
+  resolvedAddress: string | null;
+  resolvedAtBlock: string;
+  reason?: string;
+}
+
+export interface CreateLiveAgentInput {
+  label: string;
+  creatorName: string;
+  creatorEns: string;
+  pitch: string;
+  category: string;
+  pair: string;
+  role?: AgentRole;
+  maxSlippageBps: number;
+  zScoreThreshold?: number;
+  callFeeHbar?: number;
+  accentColor?: string;
+}
+
+export interface CreateLiveAgentResponse {
+  agent: AgentProfileCardDto;
+  txHashes: {
+    hederaCreateTxId: string;
+    erc8004MintTxHash: `0x${string}`;
+    subnameTxHash: `0x${string}`;
+    recordsTxHash: `0x${string}`;
+  };
+  explorerUrls: {
+    hederaAccount?: string;
+    hederaCreateTx?: string;
+    erc8004Mint?: string;
+    subname?: string;
+    records?: string;
+    [key: string]: string | undefined;
+  };
+}
+
+export interface AgentDetailResponse {
+  agent: AgentProfileCardDto;
+  rounds: RoundAuditBundle[];
+  hederaBalanceHbar: number | null;
+  explorerUrls: Record<string, string | undefined>;
+}
+
+export interface VaultItemDto {
+  id: string;
+  slug?: string;
+  name: string;
+  symbol?: string;
+  asset: string;
+  network: string;
+  chainId: number;
+  apyPct: number;
+  tvlUsd: number;
+  tvlNative?: number;
+  maxSlippageBps: number;
+  maxValueCapEth?: string;
+  contractAddress?: `0x${string}`;
+  explorerUrl?: string;
+  status: string;
+  managerLabel?: string;
+  managerEns?: string;
+  managerName?: string;
+  managerAvatar?: string;
+  summary?: string;
+  sparkline?: number[];
+  navHistory30d?: number[];
+  userPosition?: VaultPositionDto | null;
+}
+
+export interface VaultPositionDto {
+  vaultId: string;
+  asset: string;
+  depositedAmount: number;
+  shares?: number;
+  currentValueUsd?: number;
+  pnlPct?: number;
+  updatedAtIso: string;
+}
+
+export interface VaultOperationRecord {
+  id: string;
+  type: 'DEPOSIT' | 'WITHDRAW';
+  vaultId: string;
+  amount: number;
+  asset: string;
+  txHash?: string;
+  blockNumber?: string;
+  explorerUrl?: string;
+  userAddress?: string;
+  status: string;
+  timestampIso: string;
+}
+
+export interface VaultCatalogResponse {
+  vaults: VaultItemDto[];
+  positions?: VaultPositionDto[];
+  operations?: VaultOperationRecord[];
+  strongroom?: StrongroomStatusResponse;
+  fetchedAtIso: string;
+}
+
+export interface VaultOperationInput {
+  vaultId: string;
+  amount: number;
+  asset: string;
+  userAddress?: string;
+  walletTxHash?: `0x${string}`;
+}
+
+export interface VaultOperationResponse {
+  ok: boolean;
+  operation: VaultOperationRecord;
+  position: VaultPositionDto;
+  receipt?: VaultGuardrailReceipt | null;
+  explorerUrl?: string;
+}
+
+export interface CreatorRoyaltyRowDto {
+  label: string;
+  ensName: string;
+  creatorName: string;
+  avatarUrl?: string;
+  callsCount: number;
+  grossHbar: number;
+  creatorEarnedHbar: number;
+  protocolFeeHbar: number;
+  sharePct: number;
+}
+
+export interface PortfolioCreatorAgentDto {
+  label: string;
+  ensName: string;
+  creatorName: string;
+  creatorHandle?: string;
+  avatarUrl?: string;
+  status?: string;
+  erc8004AgentId?: string;
+  callFeeHbar?: number;
+  callsSold: number;
+  approvedCalls?: number;
+  grossHbar: number;
+  creatorRoyaltyHbar: number;
+  protocolFeeHbar: number;
+  creatorSharePct: number;
+  protocolSharePct?: number;
+}
+
+export interface PortfolioCreatorSummaryDto {
+  payoutAccountId?: string | null;
+  lifetimeRoyaltiesHbar: number;
+  protocolFeesHbar: number;
+  totalGrossHbar: number;
+  totalCallsSold: number;
+  standardCallFeeHbar?: number;
+  payoutPerCallHbar?: number;
+  creatorSharePct: number;
+  protocolSharePct: number;
+  agents: PortfolioCreatorAgentDto[];
+  recentPayouts: Array<Record<string, unknown>>;
+  royaltyCurve: Array<{
+    label: string;
+    timestampIso: string;
+    cumulativeHbar: number;
+  }>;
+}
+
+export interface PortfolioResponse {
+  parentDomain?: string;
+  accounts?: {
+    hederaAccountId?: string | null;
+    hederaExplorerUrl?: string | null;
+    evmAddress?: string | null;
+    evmExplorerUrl?: string | null;
+  };
+  balances: {
+    hederaAccountId?: string | null;
+    evmAddress?: string | null;
+    hbar: number;
+    whbar?: number;
+    sauce: number;
+    eth?: number;
+    baseEth?: number;
+    hbarUsd?: number;
+    sauceUsd?: number;
+    ethUsdRef?: number;
+    liquidUsd?: number;
+    vaultsUsd?: number;
+    netYieldUsd?: number;
+    totalEquityUsd?: number;
+    totalUsd?: number;
+  };
+  vaultPositions: VaultPositionDto[];
+  vaultOperations: VaultOperationRecord[];
+  rounds?: RoundAuditBundle[];
+  signalHistory?: Array<Record<string, unknown>>;
+  roundsCount?: number;
+  protectedVetoesCount?: number;
+  creator?: PortfolioCreatorSummaryDto;
+  creatorRoyalties?: {
+    totalEarnedHbar: number;
+    totalProtocolFeeHbar: number;
+    totalCalls: number;
+    byAgent: CreatorRoyaltyRowDto[];
+  };
+  fetchedAtIso: string;
+}
+
+export interface SpreadAlertRecord {
+  id: string;
+  pair: string;
+  thresholdBps: number;
+  direction?: 'ABOVE' | 'BELOW';
+  webhookOrHandle?: string;
+  active: boolean;
+  createdAtIso: string;
+}
+
+export interface CreateSpreadAlertInput {
+  pair: string;
+  thresholdBps: number;
+  direction?: 'ABOVE' | 'BELOW';
+  webhookOrHandle?: string;
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
@@ -250,6 +574,82 @@ export const apiClient = {
       probedAtIso: new Date().toISOString(),
     };
   },
+
+  /* ---------- Studio v4 Live Endpoints ---------- */
+
+  getMarketQuote: (amountHbar = 25, maxSlippageBps = 100) => {
+    const qs = new URLSearchParams({
+      amountHbar: String(amountHbar),
+      maxSlippageBps: String(maxSlippageBps),
+    });
+    return fetchJson<MarketQuoteResponse>(`/api/market/quote?${qs.toString()}`);
+  },
+
+  executeLiveSignal: (params: ExecuteSignalRequest = {}) =>
+    fetchJson<RoundAuditBundle>('/api/market/execute-signal', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    }),
+
+  getAgentProfiles: (refresh = false) =>
+    fetchJson<AgentProfilesResponse>(`/api/agents/profiles${refresh ? '?refresh=1' : ''}`),
+
+  checkAgentHandle: (label: string) =>
+    fetchJson<EnsHandleCheckResponse>(
+      `/api/agents/check-handle?label=${encodeURIComponent(label.trim().toLowerCase())}`,
+    ),
+
+  createLiveAgent: (input: CreateLiveAgentInput) =>
+    fetchJson<CreateLiveAgentResponse>('/api/agents/create', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  getAgentDetail: (ensOrLabel: string) =>
+    fetchJson<AgentDetailResponse>(`/api/agents/${encodeURIComponent(ensOrLabel)}`),
+
+  getVaults: () => fetchJson<VaultCatalogResponse>('/api/vaults'),
+
+  depositVault: (input: VaultOperationInput) =>
+    fetchJson<VaultOperationResponse>('/api/vaults/deposit', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  withdrawVault: (input: VaultOperationInput) =>
+    fetchJson<VaultOperationResponse>('/api/vaults/withdraw', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  getPortfolio: (params?: { evmAddress?: string | null; hederaAccountId?: string | null }) => {
+    const qs = new URLSearchParams();
+    if (params?.evmAddress) qs.set('evmAddress', params.evmAddress);
+    if (params?.hederaAccountId) qs.set('hederaAccountId', params.hederaAccountId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return fetchJson<PortfolioResponse>(`/api/portfolio${suffix}`);
+  },
+
+  createSpreadAlert: (input: CreateSpreadAlertInput) =>
+    fetchJson<{ ok?: boolean; alert: SpreadAlertRecord }>('/api/alerts/spread', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  getSpreadAlerts: () =>
+    fetchJson<{ alerts: SpreadAlertRecord[] }>('/api/alerts/spread'),
+
+  verifyAllowedVault: () =>
+    fetchJson<VaultGuardrailReceipt>('/api/safety/verify-allowed', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  verifyRogueVault: () =>
+    fetchJson<VaultGuardrailReceipt>('/api/safety/verify-rogue', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
 };
 
 export function subscribeToGuildEvents(
@@ -289,10 +689,24 @@ export function subscribeToGuildEvents(
     es.addEventListener(t, handler as EventListener);
   }
 
-  return () => {
+  let closed = false;
+  const closeStream = () => {
+    if (closed) return;
+    closed = true;
     for (const t of eventTypes) {
       es.removeEventListener(t, handler as EventListener);
     }
     es.close();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('beforeunload', closeStream);
+      window.removeEventListener('pagehide', closeStream);
+    }
   };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('beforeunload', closeStream);
+    window.addEventListener('pagehide', closeStream);
+  }
+
+  return closeStream;
 }
