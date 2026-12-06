@@ -4,3 +4,4 @@ export * from './addresses.js';
 export * from './economics.js';
 export * from './schemas.js';
 export * from './explorers.js';
+export * from './abis/index.js';
