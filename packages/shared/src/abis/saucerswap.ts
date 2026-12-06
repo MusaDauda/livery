@@ -18,6 +18,7 @@ export const SAUCERSWAP_V2_POOL_ABI = parseAbi([
 ]);
 
 export const SAUCERSWAP_V2_SWAP_ROUTER_ABI = parseAbi([
+  'function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum) params) external payable returns (uint256 amountOut)',
   'function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) external payable returns (uint256 amountOut)',
   'function refundETH() external payable',
   'function multicall(bytes[] data) external payable returns (bytes[] results)',
