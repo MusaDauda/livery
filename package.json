@@ -1,0 +1,47 @@
+{
+  "name": "livery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Livery (*.livery.eth) — Autonomous, self-funding AI trading and market-intelligence guild on Hedera, ENSv2, ERC-8004, and Bloxchain Protocol.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "test:unit": "vitest run packages/shared",
+    "test:probes": "vitest run scripts",
+    "bootstrap:hedera": "tsx scripts/01-bootstrap-hedera.ts",
+    "bootstrap:ens": "tsx scripts/02-bootstrap-ens-erc8004.ts",
+    "bootstrap:bloxchain": "tsx scripts/03-bootstrap-bloxchain.ts",
+    "bootstrap:all": "npm run bootstrap:hedera && npm run bootstrap:ens && npm run bootstrap:bloxchain",
+    "verify:submission": "tsx scripts/verify-submission.ts"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "@hashgraph/hedera-agent-kit": "4.2.0",
+    "@hiero-ledger/sdk": "2.90.1",
+    "@x402/core": "2.33.0",
+    "@x402/fetch": "2.33.0",
+    "@x402/hedera": "2.33.0",
+    "dotenv": "^16.4.7",
+    "viem": "2.58.8",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "solc": "0.8.39",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "overrides": {
+    "@hiero-ledger/sdk": "2.90.1"
+  }
+}

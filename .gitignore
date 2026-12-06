@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (NEVER commit real keys!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build & Cache Artifacts
+dist/
+.next/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Local runtime cache (rehydrated from Hedera Mirror Node on boot)
+data/
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Always track verified public deployment manifest (zero private keys!)
+!deployments/
+!deployments/testnet-manifest.json

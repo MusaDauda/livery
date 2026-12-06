@@ -1,0 +1,31 @@
+{
+  "schema": "livery.testnet-manifest.v1",
+  "updatedAtIso": "2026-12-06T04:38:00.000Z",
+  "status": "AWAITING_BOOTSTRAP",
+  "hedera": {
+    "network": "testnet",
+    "chainId": 296,
+    "accounts": {},
+    "topics": {},
+    "tokenAssociations": []
+  },
+  "ens": {
+    "network": "sepolia",
+    "chainId": 11155111,
+    "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+    "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+    "agents": {},
+    "txHashes": {}
+  },
+  "vault": {
+    "partnerSlot3": "BLOXCHAIN",
+    "network": "base-sepolia",
+    "chainId": 84532,
+    "basicFactory": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+    "maxValueCapWei": "1000000000000000",
+    "txHashes": {}
+  },
+  "evolutionHistory": [],
+  "latestRounds": []
+}
