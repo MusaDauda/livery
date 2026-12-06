@@ -12,7 +12,6 @@
 
 import 'dotenv/config';
 import {
-  AccountBalanceQuery,
   AccountCreateTransaction,
   AccountId,
   Client,
@@ -103,6 +102,16 @@ function createHederaClient(accountIdStr: string, ecdsaHexKey: string): Client {
   return client;
 }
 
+async function fetchHederaHbarBalance(mirrorNodeUrl: string, accountId: string): Promise<number> {
+  const url = `${mirrorNodeUrl}/accounts/${encodeURIComponent(accountId)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(6_000) });
+  if (!res.ok) {
+    throw new Error(`Mirror Node balance lookup failed for ${accountId}: HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as { balance?: { balance?: number | string } };
+  return Number(data.balance?.balance ?? 0) / 100_000_000;
+}
+
 async function isTokenAssociated(
   mirrorNodeUrl: string,
   accountId: string,
@@ -179,12 +188,13 @@ async function main(): Promise<void> {
   );
 
   try {
-    const bal = await new AccountBalanceQuery()
-      .setAccountId(AccountId.fromString(cfg.hederaOperatorAccountId))
-      .execute(operatorClient);
+    const balanceHbar = await fetchHederaHbarBalance(
+      cfg.hederaMirrorNodeUrl,
+      cfg.hederaOperatorAccountId,
+    );
     const totalNeeded = ROLE_ALLOCATIONS.reduce((sum, r) => sum + r.initialHbar, 0);
     console.log(
-      `[hedera] Operator ${cfg.hederaOperatorAccountId} balance: ${bal.hbars.toBigNumber().toFixed(4)} HBAR (fresh fleet requires ${totalNeeded} HBAR + fees)`,
+      `[hedera] Operator ${cfg.hederaOperatorAccountId} balance: ${balanceHbar.toFixed(4)} HBAR (fresh fleet requires ${totalNeeded} HBAR + fees)`,
     );
 
     if (checkOnly) {

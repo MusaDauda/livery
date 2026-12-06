@@ -128,7 +128,13 @@ export const ScoutProposalSchema = z.object({
   snapshot: LiveMarketSnapshotSchema,
   rationale: z.string(),
   thesisSource: z
-    .enum(['OPENAI', 'ANTHROPIC', 'DETERMINISTIC_QUANT_FALLBACK'])
+    .enum([
+      'TOKENROUTER_OPENAI',
+      'TOKENROUTER_ANTHROPIC',
+      'OPENAI',
+      'ANTHROPIC',
+      'DETERMINISTIC_QUANT_FALLBACK',
+    ])
     .default('DETERMINISTIC_QUANT_FALLBACK'),
   baseRfpTxId: z.string(),
   winnerBountyTxId: z.string().nullable().default(null),
@@ -390,6 +396,10 @@ export interface ResolvedOperatorEnv {
   hederaRpcUrl: string;
   hederaMirrorNodeUrl: string;
   blocky402FacilitatorUrl: string;
+  tokenRouterApiKey: string | null;
+  tokenRouterBaseUrl: string;
+  tokenRouterOpenAiModel: string;
+  tokenRouterAnthropicModel: string;
   openAiApiKey: string | null;
   anthropicApiKey: string | null;
   preferredEnsLabel: string;
@@ -447,6 +457,14 @@ export function parseEnvConfig(env: NodeJS.ProcessEnv = process.env): ResolvedOp
     blocky402FacilitatorUrl: (
       env.BLOCKY402_FACILITATOR_URL ?? 'https://api.testnet.blocky402.com'
     ).replace(/\/+$/, ''),
+    tokenRouterApiKey: cleanPlaceholder(env.TOKENROUTER_API_KEY),
+    tokenRouterBaseUrl: (
+      env.TOKENROUTER_BASE_URL ?? 'https://api.tokenrouter.io/v1'
+    ).replace(/\/+$/, ''),
+    tokenRouterOpenAiModel: (env.TOKENROUTER_OPENAI_MODEL ?? 'openai/gpt-4o-mini').trim(),
+    tokenRouterAnthropicModel: (
+      env.TOKENROUTER_ANTHROPIC_MODEL ?? 'anthropic/claude-sonnet-4-5'
+    ).trim(),
     openAiApiKey: cleanPlaceholder(env.OPENAI_API_KEY),
     anthropicApiKey: cleanPlaceholder(env.ANTHROPIC_API_KEY),
     preferredEnsLabel: (env.ENS_PREFERRED_LABEL ?? 'livery').trim().toLowerCase(),
