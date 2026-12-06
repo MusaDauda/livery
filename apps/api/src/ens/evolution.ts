@@ -14,6 +14,7 @@ import {
   fallback,
   http,
   keccak256,
+  parseEther,
   toHex,
   zeroAddress,
   type Address,
@@ -212,8 +213,59 @@ export async function previewPruningCandidate(
 }
 
 /**
+ * Canonical ERC-8004 ReputationRegistry enforces `Self-feedback not allowed` when the
+ * Identity NFT owner calls `giveFeedback`. Use `skeptic.livery.eth`'s distinct ECDSA
+ * key (cryptographically bound via ENSIP-28) as the independent on-chain referee signer,
+ * auto-topping up Sepolia gas (0.005 ETH) from the deployer when below 0.001 ETH.
+ */
+async function createSkepticFeedbackWallet() {
+  const cfg = parseEnvConfig();
+  const publicClient = createSepoliaEnsClient();
+  const { account: deployer, walletClient: deployerWallet } = createSepoliaWallet();
+
+  const rawRefKey =
+    process.env.SKEPTIC_HEDERA_PRIVATE_KEY?.trim() ||
+    process.env.DESK_BASE_SEPOLIA_PRIVATE_KEY?.trim();
+  if (!rawRefKey) {
+    throw new Error('Missing SKEPTIC_HEDERA_PRIVATE_KEY for independent ERC-8004 feedback signer');
+  }
+  const normHex = (rawRefKey.startsWith('0x') ? rawRefKey : `0x${rawRefKey}`) as Hex;
+  const referee = privateKeyToAccount(normHex);
+  if (referee.address.toLowerCase() === deployer.address.toLowerCase()) {
+    throw new Error('ERC-8004 referee address must differ from Identity NFT owner');
+  }
+
+  const refBal = await publicClient.getBalance({ address: referee.address });
+  if (refBal < parseEther('0.001')) {
+    const fundHash = await deployerWallet.sendTransaction({
+      to: referee.address,
+      value: parseEther('0.005'),
+    });
+    await publicClient.waitForTransactionReceipt({ hash: fundHash });
+  }
+
+  const sepoliaWithV2 = {
+    ...sepolia,
+    contracts: {
+      ...sepolia.contracts,
+      ensUniversalResolver: {
+        address: ETHEREUM_SEPOLIA.ensv2.universalResolverProxy,
+      },
+    },
+  };
+  const transport = fallback([
+    http(cfg.sepoliaRpcUrl || ETHEREUM_SEPOLIA.rpcUrl, { timeout: 10_000 }),
+    http('https://rpc.sepolia.org', { timeout: 10_000 }),
+  ]);
+  return {
+    referee,
+    refereeWallet: createWalletClient({ account: referee, chain: sepoliaWithV2, transport }),
+  };
+}
+
+/**
  * Submit a non-blocking positive ERC-8004 reputation feedback entry on Ethereum Sepolia
- * for an approved winning Scout round.
+ * for an approved winning Scout round, signed by `skeptic.livery.eth`.
  */
 export async function submitPositiveErc8004Feedback(params: {
   agentId: string;
@@ -224,8 +276,8 @@ export async function submitPositiveErc8004Feedback(params: {
   if (!/^\d+$/.test(params.agentId) || BigInt(params.agentId) <= 0n) return null;
   return sepoliaWriteMutex.run(async () => {
     const publicClient = createSepoliaEnsClient();
-    const { walletClient } = createSepoliaWallet();
-    const hash = await walletClient.writeContract({
+    const { refereeWallet } = await createSkepticFeedbackWallet();
+    const hash = await refereeWallet.writeContract({
       address: ERC8004_TESTNET.reputationRegistry,
       abi: ERC8004_REPUTATION_REGISTRY_ABI,
       functionName: 'giveFeedback',
@@ -294,12 +346,13 @@ export async function stripLiveryAndSpawnReplacement(options?: {
     const publicClient = createSepoliaEnsClient();
     const { account: deployer, walletClient } = createSepoliaWallet();
 
-    // Step 1: Negative ERC-8004 Reputation feedback (-25)
+    // Step 1: Negative ERC-8004 Reputation feedback (-25) signed by independent skeptic.livery.eth key
     const loserAgentIdBig = BigInt(loser.erc8004AgentId || '0');
     if (loserAgentIdBig <= 0n) {
       throw new Error(`Invalid ERC-8004 agentId on ${loser.ensName}: ${loser.erc8004AgentId}`);
     }
-    const erc8004FeedbackTxHash = await walletClient.writeContract({
+    const { refereeWallet } = await createSkepticFeedbackWallet();
+    const erc8004FeedbackTxHash = await refereeWallet.writeContract({
       address: ERC8004_TESTNET.reputationRegistry,
       abi: ERC8004_REPUTATION_REGISTRY_ABI,
       functionName: 'giveFeedback',

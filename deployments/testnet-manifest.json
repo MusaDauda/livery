@@ -1,6 +1,6 @@
 {
   "schema": "livery.testnet-manifest.v1",
-  "updatedAtIso": "2026-12-06T07:45:07.580Z",
+  "updatedAtIso": "2026-12-06T08:07:52.115Z",
   "status": "READY",
   "hedera": {
     "network": "testnet",
@@ -48,6 +48,12 @@
           "0.0.1183558",
           "0.0.15058"
         ]
+      },
+      "scout-3": {
+        "accountId": "0.0.11759065",
+        "evmAddress": "0x2807d7989daf225c0c3e82eb46bcd55e2e20a958",
+        "createdTxId": "0.0.11756362@1796544428.243765311",
+        "associatedTokens": []
       }
     },
     "topics": {
@@ -88,7 +94,8 @@
       "desk",
       "alpha",
       "beta",
-      "skeptic"
+      "skeptic",
+      "scout-3"
     ],
     "agents": {
       "desk": {
@@ -124,11 +131,11 @@
         "hederaAccountId": "0.0.11758395",
         "evmAddress": "0xF58998253dB305d788336d7C028ae31A4682225C",
         "erc8004AgentId": "11969",
-        "status": "ACTIVE_LIVERY",
+        "status": "STRIPPED_INSOLVENT",
         "generation": 1,
         "subnameTxHash": "0x50778f5089c358b7667b6cfcdcabe1111637e0c842ff03546c94d4b66e6c0e8a",
         "erc8004MintTxHash": "0x4b3d57bc7eccad2334bbad1e3d29af4e3212c1e15e01e00a0409cad83cef30b9",
-        "recordsTxHash": "0x48e9a59b20e2e1c6c2a2d8f5d8fd4b34835b711724567caaddfc14d2aa6f2286"
+        "recordsTxHash": "0xfbcc030acfe4bd59742968ee2f53a4cf4c006424b780b23a5e41b03a6ac73a8b"
       },
       "skeptic": {
         "label": "skeptic",
@@ -142,6 +149,19 @@
         "subnameTxHash": "0xd48d2748c806437320291ab1e12e6be4c3e51854c137098637a81f41f51c9b97",
         "erc8004MintTxHash": "0xebc70711cf10fee0a6264055710d87388544034045a8619656569da264f70d59",
         "recordsTxHash": "0x0f744d8b9a59122960aba44e389be6bae99bd4054c9387eb9f75486aa2d75afc"
+      },
+      "scout-3": {
+        "label": "scout-3",
+        "ensName": "scout-3.livery.eth",
+        "role": "SCOUT_MEAN_REV",
+        "hederaAccountId": "0.0.11759065",
+        "evmAddress": "0x2807d7989dAf225C0C3E82EB46BCd55E2E20a958",
+        "erc8004AgentId": "11988",
+        "status": "ACTIVE_LIVERY",
+        "generation": 2,
+        "subnameTxHash": "0x8b33ce59ee62684574502c51b9e84baf9e73456f126277e152399424d68b7aca",
+        "erc8004MintTxHash": "0x67b5ceac567d13439f70674734132eb3ca282c50bb66517f8bd691ff2b9e8287",
+        "recordsTxHash": "0xce52f21c997f9955afb329fe70ced3077ccf368cfedabe905f0fd88d51335a27"
       }
     },
     "txHashes": {
@@ -253,7 +273,59 @@
       "initialBlockedRogue": "0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c"
     }
   },
-  "evolutionHistory": [],
+  "evolutionHistory": [
+    {
+      "generation": 2,
+      "firedScoutEns": "beta.livery.eth",
+      "reason": "Net deficit -0.0040 HBAR over rolling window",
+      "revokeSepoliaTxHash": "0xfbcc030acfe4bd59742968ee2f53a4cf4c006424b780b23a5e41b03a6ac73a8b",
+      "spawnedHeirEns": "scout-3.livery.eth",
+      "spawnedHeirHederaAccountId": "0.0.11759065",
+      "spawnedHeirErc8004Id": "11988",
+      "spawnSepoliaTxHash": "0x8b33ce59ee62684574502c51b9e84baf9e73456f126277e152399424d68b7aca",
+      "erc8004FeedbackTxHash": "0x67ef78db3dfc1a2d5125e8a731a5ec4a79d163f1c5355e0552b499918f05d13d",
+      "sepoliaExplorerUrls": [
+        "https://sepolia.etherscan.io/tx/0x67ef78db3dfc1a2d5125e8a731a5ec4a79d163f1c5355e0552b499918f05d13d",
+        "https://sepolia.etherscan.io/tx/0xfbcc030acfe4bd59742968ee2f53a4cf4c006424b780b23a5e41b03a6ac73a8b",
+        "https://sepolia.etherscan.io/tx/0x67b5ceac567d13439f70674734132eb3ca282c50bb66517f8bd691ff2b9e8287",
+        "https://sepolia.etherscan.io/tx/0x8b33ce59ee62684574502c51b9e84baf9e73456f126277e152399424d68b7aca",
+        "https://sepolia.etherscan.io/tx/0xce52f21c997f9955afb329fe70ced3077ccf368cfedabe905f0fd88d51335a27"
+      ],
+      "resolverDiff": [
+        {
+          "key": "beta.livery.eth · agent-context.status",
+          "before": "ACTIVE_LIVERY",
+          "after": "STRIPPED_INSOLVENT"
+        },
+        {
+          "key": "beta.livery.eth · agent-endpoint[web]",
+          "before": "http://localhost:4020/api/x402/scout/beta",
+          "after": "(cleared — revoked)"
+        },
+        {
+          "key": "beta.livery.eth · livery.replacedBy",
+          "before": "(empty)",
+          "after": "scout-3.livery.eth"
+        },
+        {
+          "key": "scout-3.livery.eth · constitution.maxSlippageBps",
+          "before": "150 bps",
+          "after": "100 bps (tightened)"
+        },
+        {
+          "key": "scout-3.livery.eth · constitution.zScoreEntryThreshold",
+          "before": "1.5",
+          "after": "2.2 (stricter)"
+        },
+        {
+          "key": "livery.eth · livery.roster",
+          "before": "desk,alpha,beta,skeptic",
+          "after": "desk,alpha,beta,skeptic,scout-3"
+        }
+      ],
+      "timestampIso": "2026-12-06T08:07:52.111Z"
+    }
+  ],
   "latestRounds": [
     {
       "schema": "livery.audit-bundle.v1",
