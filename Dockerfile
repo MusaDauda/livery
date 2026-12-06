@@ -7,7 +7,7 @@ COPY packages/shared/package.json ./packages/shared/package.json
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
 
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --ignore-scripts
 
 COPY packages/shared ./packages/shared
 COPY contracts ./contracts
@@ -20,4 +20,4 @@ ENV HOST=0.0.0.0
 
 EXPOSE 4020
 
-CMD ["npx", "tsx", "apps/api/src/index.ts"]
+CMD ["./node_modules/.bin/tsx", "apps/api/src/index.ts"]

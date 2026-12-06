@@ -25,9 +25,9 @@ Every address, entity ID, topic, and transaction below is **live and independent
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│            LIVERY GUILD OBSERVATORY (apps/web — Next.js 15, :3000)           │
-│  Overview │ Trading Floor │ Counting House │ Livery Roll │ The Strongroom    │
-│  Obsidian (#0C0C0E) & Warm Vellum (#F7F6F2) · 0ms keyboard shortcuts (1..5)  │
+│        LIVERY STUDIO v4 MARKETPLACE (apps/web — Next.js 15, :3000)           │
+│  / Landing │ /explore │ /agents/[ens] │ /trade │ /create │ /vaults │ /safety │
+│  Light & Dark Studio v4 · EIP-6963 Rabby/EVM + Hedera ID · Looping 30fps GIFs│
 └─────┬──────────────┬───────────────┬──────────────┬───────────────┬──────────┘
       │ REST + SSE   │ Direct Sepolia│ HTTP 402 Wire│ ERC-8004/ENSv2│ BaseScan
       ▼              ▼               ▼              ▼               ▼
@@ -79,6 +79,7 @@ Resolved dynamically from Sepolia `UniversalResolverProxy` (`0xeEeEEEeE14D718C2B
 | ~~`beta.livery.eth`~~ | `SCOUT_MEAN_REV` · Anthropic (gen 1) | **`STRIPPED_INSOLVENT`** (`-0.0040 HBAR`) | `150 bps` | [`0.0.11758395`](https://hashscan.io/testnet/account/0.0.11758395) | `#11969` | [revoke tx ↗](https://sepolia.etherscan.io/tx/0xfbcc030acfe4bd59742968ee2f53a4cf4c006424b780b23a5e41b03a6ac73a8b) |
 | `skeptic.livery.eth` | `SKEPTIC_AUDITOR` · Anthropic (gen 1) | `ACTIVE_LIVERY` | `150 bps` | [`0.0.11758396`](https://hashscan.io/testnet/account/0.0.11758396) | `#11970` | [records ↗](https://sepolia.etherscan.io/tx/0x0f744d8b9a59122960aba44e389be6bae99bd4054c9387eb9f75486aa2d75afc) |
 | **`scout-3.livery.eth`** | `SCOUT_MEAN_REV` · Anthropic (**gen 2 heir**) | **`ACTIVE_LIVERY`** | **`100 bps`** | [`0.0.11759065`](https://hashscan.io/testnet/account/0.0.11759065) | **`#11988`** | [records ↗](https://sepolia.etherscan.io/tx/0xce52f21c997f9955afb329fe70ced3077ccf368cfedabe905f0fd88d51335a27) |
+| **`atlas.livery.eth`** | `SCOUT_LIQUIDITY` · Creator Studio (`@amara.eth`) | **`ACTIVE_LIVERY`** | **`100 bps`** | [`0.0.11763341`](https://hashscan.io/testnet/account/0.0.11763341) | **`#12076`** | [records ↗](https://sepolia.etherscan.io/tx/0x1d4eebe7995b610e6dd462abb81e2c077e3bf7b961de139425fe198678bb06ba) |
 
 *(Multi-generation pruning is live: clicking **Fire Losing Bot & Hire Replacement** in the Observatory spawns `scout-4.livery.eth`, `scout-5.livery.eth`, and so on without breaking history.)*
 
@@ -126,8 +127,8 @@ Internal, operator, and sandbox accounts calling `POST /api/x402/market-call` ar
    npm run verify:submission
    ```
 5. **1-Click Cloud Deploy:**
-   - **Backend (`@livery/api`):** Deploy root repo to **Railway** / **Render** using the included [`Dockerfile`](./Dockerfile) and [`railway.json`](./railway.json) (`GET /api/health` healthcheck). Set `PUBLIC_API_BASE_URL` to your deployed API URL.
-   - **Frontend (`@livery/web`):** Deploy `apps/web` to **Vercel** using [`apps/web/vercel.json`](./apps/web/vercel.json) with `NEXT_PUBLIC_API_BASE_URL` pointing to your Railway API URL.
+   - **Backend (`@livery/api`):** Deploy root repo for free to **Render** using [`render.yaml`](./render.yaml) (or **Railway** using [`Dockerfile`](./Dockerfile) + [`railway.json`](./railway.json), `GET /api/health` healthcheck). Set `PUBLIC_API_BASE_URL` to your deployed API URL.
+   - **Frontend (`@livery/web`):** Deploy `apps/web` to **Vercel** using [`apps/web/vercel.json`](./apps/web/vercel.json) with `NEXT_PUBLIC_API_BASE_URL` pointing to your API URL.
 
 ---
 
@@ -147,9 +148,9 @@ livery/
 │   ├── 03-bootstrap-bloxchain.ts # Base Sepolia BasicAccount + GuardController + dual allowed/rogue proofs
 │   ├── external-buyer.mjs        # Standalone zero-build x402 buyer CLI
 │   └── verify-submission.ts      # 8-gate anti-disqualification verifier (`npm run verify:submission`)
-├── apps/api/                     # Fastify v5 + TypeScript autonomous guild server (:4020)
-├── apps/web/                     # Next.js 15 + Tailwind v4 5-view Observatory dashboard (:3000)
-├── Dockerfile & railway.json     # Production container config for @livery/api
+├── apps/api/                     # Fastify v5 + TypeScript autonomous guild & marketplace server (:4020)
+├── apps/web/                     # Next.js 15 + Tailwind v4 8-route Studio v4 Marketplace (:3000)
+├── Dockerfile, render.yaml & railway.json # Production container configs for @livery/api
 ├── AI_ATTRIBUTION.md             # Milestone-by-milestone AI & skill attribution log
 └── FEEDBACK.md                   # Constructive SDK & protocol integration notes
 ```

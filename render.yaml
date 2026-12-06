@@ -1,0 +1,129 @@
+# Render Blueprint for @livery/api (paired with apps/web/vercel.json)
+# Hedera is a public, proof-of-stake distributed ledger using hashgraph consensus.
+# Populate all `sync: false` keys in the Render dashboard using testnet credentials only.
+
+services:
+  - type: web
+    name: livery-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # --- Core Server ---
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4020"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PARTNER_SLOT_3
+        value: BLOXCHAIN
+      - key: PUBLIC_API_BASE_URL
+        sync: false
+
+      # --- Hedera Testnet (Chain ID 296) ---
+      - key: HEDERA_NETWORK
+        value: testnet
+      - key: HEDERA_RPC_URL
+        value: https://testnet.hashio.io/api
+      - key: HEDERA_MIRROR_NODE_URL
+        value: https://testnet.mirrornode.hedera.com/api/v1
+      - key: BLOCKY402_FACILITATOR_URL
+        value: https://api.testnet.blocky402.com
+      - key: HEDERA_OPERATOR_ACCOUNT_ID
+        sync: false
+      - key: HEDERA_OPERATOR_ECDSA_PRIVATE_KEY
+        sync: false
+
+      # --- Hedera Licensed Guild Agent Accounts ---
+      - key: DESK_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: DESK_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: ALPHA_SCOUT_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: ALPHA_SCOUT_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: BETA_SCOUT_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: BETA_SCOUT_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: SKEPTIC_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: SKEPTIC_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: SCOUT_3_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: SCOUT_3_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: ATLAS_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: ATLAS_HEDERA_PRIVATE_KEY
+        sync: false
+
+      # --- Isolated Demo Caller / Desk Accounts (Excluded from Audited External P&L) ---
+      - key: SANDBOX_CALLER_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: SANDBOX_CALLER_HEDERA_PRIVATE_KEY
+        sync: false
+      - key: SANDBOX_DESK_HEDERA_ACCOUNT_ID
+        sync: false
+      - key: SANDBOX_DESK_HEDERA_PRIVATE_KEY
+        sync: false
+
+      # --- Hedera Consensus Service (HCS) Topics ---
+      - key: AUDITED_HCS_LEDGER_TOPIC_ID
+        sync: false
+      - key: AUDITED_HCS_DEBATE_TOPIC_ID
+        sync: false
+      - key: SANDBOX_HCS_TOPIC_ID
+        sync: false
+
+      # --- Ethereum Sepolia (Chain ID 11155111 — ENSv2 & ERC-8004) ---
+      - key: SEPOLIA_RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: EVM_DEPLOYER_PRIVATE_KEY
+        sync: false
+      - key: ENS_PREFERRED_LABEL
+        value: livery
+      - key: ENS_PARENT_DOMAIN
+        sync: false
+      - key: ENS_SUBREGISTRY_ADDRESS
+        sync: false
+      - key: ENS_RESOLVER_ADDRESS
+        sync: false
+      - key: ENS_UNIVERSAL_RESOLVER
+        value: "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe"
+      - key: ERC8004_IDENTITY_REGISTRY
+        value: "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+      - key: ERC8004_REPUTATION_REGISTRY
+        value: "0x8004B663056A597Dffe9eCcC1965A193B7388713"
+
+      # --- Base Sepolia (Chain ID 84532 — Bloxchain Safety Vault) ---
+      - key: BASE_SEPOLIA_RPC_URL
+        value: https://sepolia.base.org
+      - key: BLOXCHAIN_BASIC_FACTORY
+        value: "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8"
+      - key: BLOXCHAIN_GOVERNED_ACCOUNT_ADDRESS
+        sync: false
+      - key: BLOXCHAIN_ALLOWED_TARGET_ADDRESS
+        sync: false
+      - key: DESK_BASE_SEPOLIA_PRIVATE_KEY
+        sync: false
+
+      # --- Optional Bounded LLM Enricher (TokenRouter or Direct Keys) ---
+      - key: TOKENROUTER_API_KEY
+        sync: false
+      - key: TOKENROUTER_BASE_URL
+        value: https://api.tokenrouter.com/v1
+      - key: TOKENROUTER_OPENAI_MODEL
+        value: openai/gpt-5.4-mini
+      - key: TOKENROUTER_ANTHROPIC_MODEL
+        value: anthropic/claude-haiku-4.5
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
