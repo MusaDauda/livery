@@ -695,8 +695,14 @@ async function main(): Promise<void> {
       });
       await publicClient.waitForTransactionReceipt({ hash: recordsTxHash });
     } catch {
-      console.log(`[ens]   multicall unavailable; sending individual setText calls for ${fullEns}...`);
-      let lastHash: Hex = zeroHash;
+      console.log(`[ens]   multicall unavailable; sending individual setAddress + setText calls for ${fullEns}...`);
+      let lastHash: Hex = await walletClient.writeContract({
+        address: resolverAddress,
+        abi: ENSV2_OWNED_RESOLVER_ABI,
+        functionName: 'setAddress',
+        args: [dnsName, 60n, evmAddress],
+      });
+      await publicClient.waitForTransactionReceipt({ hash: lastHash });
       for (const [key, value] of textEntries) {
         lastHash = await walletClient.writeContract({
           address: resolverAddress,

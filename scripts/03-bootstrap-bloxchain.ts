@@ -27,6 +27,7 @@ import {
   createWalletClient,
   defineChain,
   encodeAbiParameters,
+  encodeFunctionData,
   formatEther,
   http,
   keccak256,
@@ -506,8 +507,7 @@ async function main(): Promise<void> {
     console.log(`[vault]   Pre-flight simulateContract decoded revert: ${decodedRevertReason}`);
   }
 
-  const rogueHash = await broadcasterWallet.writeContract({
-    address: governedAccountAddress,
+  const rogueData = encodeFunctionData({
     abi: ABIS.BasicAccount,
     functionName: 'executeWithTimeLock',
     args: [
@@ -518,6 +518,10 @@ async function main(): Promise<void> {
       250_000n,
       RECORD_TRADE_OP_TYPE,
     ],
+  });
+  const rogueHash = await broadcasterWallet.sendTransaction({
+    to: governedAccountAddress,
+    data: rogueData,
     gas: BASE_SEPOLIA.rogueTestFixedGas,
   });
   const rogueReceipt = await publicClient.waitForTransactionReceipt({ hash: rogueHash });

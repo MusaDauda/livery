@@ -459,11 +459,11 @@ export function parseEnvConfig(env: NodeJS.ProcessEnv = process.env): ResolvedOp
     ).replace(/\/+$/, ''),
     tokenRouterApiKey: cleanPlaceholder(env.TOKENROUTER_API_KEY),
     tokenRouterBaseUrl: (
-      env.TOKENROUTER_BASE_URL ?? 'https://api.tokenrouter.io/v1'
+      env.TOKENROUTER_BASE_URL ?? 'https://api.tokenrouter.com/v1'
     ).replace(/\/+$/, ''),
-    tokenRouterOpenAiModel: (env.TOKENROUTER_OPENAI_MODEL ?? 'openai/gpt-4o-mini').trim(),
+    tokenRouterOpenAiModel: (env.TOKENROUTER_OPENAI_MODEL ?? 'openai/gpt-5.4-mini').trim(),
     tokenRouterAnthropicModel: (
-      env.TOKENROUTER_ANTHROPIC_MODEL ?? 'anthropic/claude-sonnet-4-5'
+      env.TOKENROUTER_ANTHROPIC_MODEL ?? 'anthropic/claude-haiku-4.5'
     ).trim(),
     openAiApiKey: cleanPlaceholder(env.OPENAI_API_KEY),
     anthropicApiKey: cleanPlaceholder(env.ANTHROPIC_API_KEY),

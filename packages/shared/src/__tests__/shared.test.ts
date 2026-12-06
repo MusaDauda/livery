@@ -324,20 +324,20 @@ describe('@livery/shared schemas, env parsing, and explorer links', () => {
   it('resolves TokenRouter dual OpenAI + Anthropic configuration with defaults', () => {
     const defaults = parseEnvConfig({});
     expect(defaults.tokenRouterApiKey).toBeNull();
-    expect(defaults.tokenRouterBaseUrl).toBe('https://api.tokenrouter.io/v1');
-    expect(defaults.tokenRouterOpenAiModel).toBe('openai/gpt-4o-mini');
-    expect(defaults.tokenRouterAnthropicModel).toBe('anthropic/claude-sonnet-4-5');
+    expect(defaults.tokenRouterBaseUrl).toBe('https://api.tokenrouter.com/v1');
+    expect(defaults.tokenRouterOpenAiModel).toBe('openai/gpt-5.4-mini');
+    expect(defaults.tokenRouterAnthropicModel).toBe('anthropic/claude-haiku-4.5');
 
     const configured = parseEnvConfig({
-      TOKENROUTER_API_KEY: 'tr_synthetic_unit_test_value',
-      TOKENROUTER_BASE_URL: 'https://api.tokenrouter.io/v1/',
-      TOKENROUTER_OPENAI_MODEL: 'openai/gpt-5-mini',
-      TOKENROUTER_ANTHROPIC_MODEL: 'anthropic/claude-sonnet-4-5',
+      TOKENROUTER_API_KEY: 'sk_synthetic_unit_test_value',
+      TOKENROUTER_BASE_URL: 'https://api.tokenrouter.com/v1/',
+      TOKENROUTER_OPENAI_MODEL: 'openai/gpt-5.4-mini',
+      TOKENROUTER_ANTHROPIC_MODEL: 'anthropic/claude-haiku-4.5',
     });
-    expect(configured.tokenRouterApiKey).toBe('tr_synthetic_unit_test_value');
-    expect(configured.tokenRouterBaseUrl).toBe('https://api.tokenrouter.io/v1');
-    expect(configured.tokenRouterOpenAiModel).toBe('openai/gpt-5-mini');
-    expect(configured.tokenRouterAnthropicModel).toBe('anthropic/claude-sonnet-4-5');
+    expect(configured.tokenRouterApiKey).toBe('sk_synthetic_unit_test_value');
+    expect(configured.tokenRouterBaseUrl).toBe('https://api.tokenrouter.com/v1');
+    expect(configured.tokenRouterOpenAiModel).toBe('openai/gpt-5.4-mini');
+    expect(configured.tokenRouterAnthropicModel).toBe('anthropic/claude-haiku-4.5');
   });
 
   it('builds explorer deep links accurately', () => {
