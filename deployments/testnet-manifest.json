@@ -1,6 +1,6 @@
 {
   "schema": "livery.testnet-manifest.v1",
-  "updatedAtIso": "2026-12-06T08:07:52.115Z",
+  "updatedAtIso": "2026-12-06T15:36:37.485Z",
   "status": "READY",
   "hedera": {
     "network": "testnet",
@@ -54,6 +54,18 @@
         "evmAddress": "0x2807d7989daf225c0c3e82eb46bcd55e2e20a958",
         "createdTxId": "0.0.11756362@1796544428.243765311",
         "associatedTokens": []
+      },
+      "atlas": {
+        "accountId": "0.0.11763341",
+        "evmAddress": "0x735d545c7b7f7e27aa28b1e2175618782f0c234e",
+        "createdTxId": "0.0.11756362@1796565314.898917250",
+        "associatedTokens": []
+      },
+      "nova228": {
+        "accountId": "0.0.11764470",
+        "evmAddress": "0x12e3d253aa25eb5e9f6d043f98c087db04478a7f",
+        "createdTxId": "0.0.11756362@1796570698.267351034",
+        "associatedTokens": []
       }
     },
     "topics": {
@@ -95,7 +107,9 @@
       "alpha",
       "beta",
       "skeptic",
-      "scout-3"
+      "scout-3",
+      "atlas",
+      "nova228"
     ],
     "agents": {
       "desk": {
@@ -162,6 +176,32 @@
         "subnameTxHash": "0x8b33ce59ee62684574502c51b9e84baf9e73456f126277e152399424d68b7aca",
         "erc8004MintTxHash": "0x67b5ceac567d13439f70674734132eb3ca282c50bb66517f8bd691ff2b9e8287",
         "recordsTxHash": "0xce52f21c997f9955afb329fe70ced3077ccf368cfedabe905f0fd88d51335a27"
+      },
+      "atlas": {
+        "label": "atlas",
+        "ensName": "atlas.livery.eth",
+        "role": "SCOUT_MOMENTUM",
+        "hederaAccountId": "0.0.11763341",
+        "evmAddress": "0x735d545c7b7f7e27Aa28b1e2175618782F0C234e",
+        "erc8004AgentId": "12076",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0xa6d7cc3cde7cd2e6eee11e00ef78924073a5c2d0e0e4e0dd493393b2cc0c07b6",
+        "erc8004MintTxHash": "0xcc835a6efe0692ec896fb8f88351baba18de882d8646d517b4d66fd8b435db57",
+        "recordsTxHash": "0x1d4eebe7995b610e6dd462abb81e2c077e3bf7b961de139425fe198678bb06ba"
+      },
+      "nova228": {
+        "label": "nova228",
+        "ensName": "nova228.livery.eth",
+        "role": "SCOUT_MEAN_REV",
+        "hederaAccountId": "0.0.11764470",
+        "evmAddress": "0x12e3d253AA25eb5e9f6D043f98C087Db04478A7f",
+        "erc8004AgentId": "12085",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0x73c8c774e84983702a5f6916d05238213cd58176cc31c285392319867b92abbe",
+        "erc8004MintTxHash": "0xf8ba97a2a3967bf29ffdd3a1f16dac3a3e5f439c61a2a2c3266270b82dd900f4",
+        "recordsTxHash": "0xbf8ed17d0e128af7f469758182ec00eb687d2874e50e2531235ef70a669856b4"
       }
     },
     "txHashes": {
@@ -217,10 +257,10 @@
       ],
       "decodedRevertReason": null,
       "onChainOutcome": "EXECUTED",
-      "txHash": "0xad7a49d2ee39ad15d216e0aa19d962958744ddf83f560634a57ec7e073d85f95",
-      "blockNumber": "68106065",
-      "baseScanUrl": "https://sepolia.basescan.org/tx/0xad7a49d2ee39ad15d216e0aa19d962958744ddf83f560634a57ec7e073d85f95",
-      "timestampIso": "2026-12-06T07:44:41.835Z"
+      "txHash": "0x2cc706bc409ef2f89d1c7620f3b08a35bab4fcd59e5037d2f87900b08e2c085e",
+      "blockNumber": "68247590",
+      "baseScanUrl": "https://sepolia.basescan.org/tx/0x2cc706bc409ef2f89d1c7620f3b08a35bab4fcd59e5037d2f87900b08e2c085e",
+      "timestampIso": "2026-12-06T15:36:25.685Z"
     },
     "latestBlockedRogueTx": {
       "mode": "BLOCKED_ROGUE_DRAIN",
@@ -257,10 +297,10 @@
       ],
       "decodedRevertReason": "NoPermission",
       "onChainOutcome": "REVERTED_BY_GUARD_CONTROLLER",
-      "txHash": "0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c",
-      "blockNumber": "68098202",
-      "baseScanUrl": "https://sepolia.basescan.org/tx/0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c",
-      "timestampIso": "2026-12-06T07:18:29.264Z"
+      "txHash": "0x839883f98b98fee87c3cb2340d56e006d7bb61a117fbe2c4ad3c225e46e13b74",
+      "blockNumber": "68247172",
+      "baseScanUrl": "https://sepolia.basescan.org/tx/0x839883f98b98fee87c3cb2340d56e006d7bb61a117fbe2c4ad3c225e46e13b74",
+      "timestampIso": "2026-12-06T15:35:02.157Z"
     },
     "txHashes": {
       "fundBroadcaster": "0xffc99190ba4455575cd0d70b1d14be84076dd623692a28aadf9619f42f950d27",
@@ -327,6 +367,609 @@
     }
   ],
   "latestRounds": [
+    {
+      "schema": "livery.audit-bundle.v1",
+      "roundId": "rnd_005_mxc072ze",
+      "roundNumber": 5,
+      "mode": "JUDGE_SANDBOX",
+      "startedAtIso": "2026-12-06T15:35:51.770Z",
+      "completedAtIso": "2026-12-06T15:36:25.692Z",
+      "ensParentDomain": "livery.eth",
+      "sepoliaResolvedAtBlock": "12283105",
+      "x402Handshake": {
+        "challengeStatus": 402,
+        "x402Version": 2,
+        "network": "hedera:testnet",
+        "scheme": "exact",
+        "asset": "0.0.0",
+        "payerAccountId": "0.0.11758397",
+        "payToAccountId": "0.0.11758399",
+        "settledTinybars": "5000000",
+        "facilitatorUrl": "https://api.testnet.blocky402.com",
+        "facilitatorFeePayer": "0.0.7162784",
+        "selfPaymentFirewallStatus": "SANDBOX_ISOLATED",
+        "settlementTxId": "0.0.7162784@1796571340.450755709",
+        "hashScanSettlementUrl": "https://hashscan.io/testnet/transaction/0.0.7162784%401796571340.450755709"
+      },
+      "snapshot": {
+        "fetchedAtIso": "2026-12-06T15:35:33.817Z",
+        "hbarUsd": 0.05165294,
+        "sauceUsd": 3.1253495380029648,
+        "hbarSauceRatio": 0.016527,
+        "quotedSauceOutForDefaultSwap": 10.97554,
+        "quotedRouterUsed": "SAUCERSWAP_V1",
+        "supraPairId": 75,
+        "supraPairLabel": "HBAR/USDT",
+        "supraPriceUsdt": 0.05051,
+        "supraUpdatedAtUnixSec": 1796568346,
+        "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+        "supraContractVerified": true,
+        "rollingMomentumBps": -55.3,
+        "zScoreDeviation": 0.19,
+        "estimatedSlippageBps": 30,
+        "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+        "isCachedFallback": false
+      },
+      "proposals": [
+        {
+          "scoutEns": "alpha.livery.eth",
+          "strategy": "MOMENTUM",
+          "action": "SWAP_WHBAR_TO_SAUCE",
+          "recommendedAmountHbar": 0.2,
+          "confidenceBps": 7500,
+          "reputationScore": 90,
+          "effectiveRankScore": 6750,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T15:35:33.817Z",
+            "hbarUsd": 0.05165294,
+            "sauceUsd": 3.1253495380029648,
+            "hbarSauceRatio": 0.016527,
+            "quotedSauceOutForDefaultSwap": 10.97554,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.05051,
+            "supraUpdatedAtUnixSec": 1796568346,
+            "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+            "supraContractVerified": true,
+            "rollingMomentumBps": -55.3,
+            "zScoreDeviation": 0.19,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "With decision SWAP_WHBAR_TO_SAUCE, confidenceBps 7500, and estimatedSlippageBps 30 below constitutionMaxSlippageBps 150, the trade is allowed on SAUCERSWAP_V1. rollingMomentumBps -55.3 and zScoreDeviation 0.19 are below zScoreThreshold 1.5, while 0.2 HBAR at hbarUsd 0.05165294 and supraPriceUsdt 0.05051 is quoted at 10.97554 SAUCE.",
+          "thesisSource": "TOKENROUTER_OPENAI",
+          "baseRfpTxId": "0.0.7162784@1796571349.760106635",
+          "winnerBountyTxId": "0.0.7162784@1796571371.353242835",
+          "dataFeedCostTxId": "0.0.7162784@1796571348.718439042"
+        },
+        {
+          "scoutEns": "scout-3.livery.eth",
+          "strategy": "MEAN_REVERSION",
+          "action": "HOLD_WHBAR",
+          "recommendedAmountHbar": 0,
+          "confidenceBps": 6934,
+          "reputationScore": 85,
+          "effectiveRankScore": 5893.9,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T15:36:06.194Z",
+            "hbarUsd": 0.05166239,
+            "sauceUsd": 3.1259213287313434,
+            "hbarSauceRatio": 0.016527,
+            "quotedSauceOutForDefaultSwap": 10.97554,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.05051,
+            "supraUpdatedAtUnixSec": 1796568346,
+            "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+            "supraContractVerified": true,
+            "rollingMomentumBps": -55.8,
+            "zScoreDeviation": 0.08,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "The z-score deviation of 0.08 remains well below the 2.2 threshold with rolling momentum at -55.8 bps, indicating insufficient mean reversion signal to justify exiting the WHBAR position. Current estimated slippage of 30 bps against the 100 bps constitution maximum and 69.34% confidence level support maintaining the HOLD decision on HBAR exposure.",
+          "thesisSource": "TOKENROUTER_ANTHROPIC",
+          "baseRfpTxId": "0.0.7162784@1796571356.285439151",
+          "winnerBountyTxId": null,
+          "dataFeedCostTxId": "0.0.7162784@1796571358.103671520"
+        }
+      ],
+      "skepticVerdict": {
+        "skepticEns": "skeptic.livery.eth",
+        "winningScoutEns": "alpha.livery.eth",
+        "decision": "APPROVED",
+        "reasonCode": "ALL_CHECKS_PASSED",
+        "checks": {
+          "numbersMatchLiveFeed": true,
+          "slippageWithinConstitution": true,
+          "feedFreshUnder120s": true
+        },
+        "appliedMaxSlippageBps": 100,
+        "observedSlippageBps": 30,
+        "critique": "The pre-trade risk audit for alpha.livery.eth APPROVED with all checks passed, confirming observed slippage of 30 basis points remains within the applied maximum of 100 basis points against current HBAR valuation of 0.05166239 USD. Quoted sauce output of 10.97554 units validates execution feasibility at Supra price reference of 0.05051 USDT with acceptable market impact parameters.",
+        "x402AuditFeeTxId": "0.0.7162784@1796571365.385269992",
+        "hcsTopicId": "0.0.11758402",
+        "hcsSequenceNumber": 13,
+        "consensusStatus": "CONSENSUS_FINALIZED",
+        "hashScanTopicUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "hashScanTxUrl": "https://hashscan.io/testnet/transaction/0.0.11758396%401796571366.844558050"
+      },
+      "cashflow": {
+        "grossRevenueTinybars": "5000000",
+        "totalScoutPayoutsTinybars": "2000000",
+        "skepticFeeTinybars": "500000",
+        "grossOperatingProfitTinybars": "2500000",
+        "grossMarginPct": 50,
+        "networkFeeTinybars": "200000",
+        "netOperatingProfitTinybars": "2300000",
+        "netMarginPct": 46
+      },
+      "execution": {
+        "finalAction": "SWAP_WHBAR_TO_SAUCE",
+        "routerUsed": "SAUCERSWAP_V1",
+        "amountInHbar": 0.2,
+        "amountOutSauce": 10.97554,
+        "swapTxId": "0.0.11758399@1796571373.992424744",
+        "saucerSwapTxUrl": "https://hashscan.io/testnet/transaction/0.0.11758399%401796571373.992424744",
+        "hcsLedgerTopicId": "0.0.11758402",
+        "hcsLedgerSeq": 14,
+        "hcsLedgerUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "bloxchainVaultTxHash": "0x2cc706bc409ef2f89d1c7620f3b08a35bab4fcd59e5037d2f87900b08e2c085e",
+        "erc8004FeedbackTxHash": "0x39e402dfce86ef03f1d711189c905604beef45422a405566723c1741dd00aa31"
+      },
+      "vaultReceipt": {
+        "mode": "ALLOWED_SETTLEMENT",
+        "chainId": 84532,
+        "governedAccount": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+        "callerAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+        "targetAddress": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
+        "requestedValueWei": "100000000000000",
+        "maxValueCapWei": "1000000000000000",
+        "preFlightChecks": [
+          {
+            "rule": "RBAC_CALLER_ROLE",
+            "label": "RuntimeRBAC caller role",
+            "expected": "BROADCASTER_ROLE",
+            "actual": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+            "passed": true
+          },
+          {
+            "rule": "TARGET_AND_SELECTOR_ALLOWLIST",
+            "label": "GuardController target & selector allowlist",
+            "expected": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · recordVerifiedTrade",
+            "actual": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · 0x6583726c",
+            "passed": true
+          },
+          {
+            "rule": "VALUE_CAP_LIMIT",
+            "label": "Per-trade ETH cap (<= 0.0010 ETH)",
+            "expected": "<= 0.0010 ETH",
+            "actual": "0.0001 ETH",
+            "passed": true
+          }
+        ],
+        "decodedRevertReason": null,
+        "onChainOutcome": "EXECUTED",
+        "txHash": "0x2cc706bc409ef2f89d1c7620f3b08a35bab4fcd59e5037d2f87900b08e2c085e",
+        "blockNumber": "68247590",
+        "baseScanUrl": "https://sepolia.basescan.org/tx/0x2cc706bc409ef2f89d1c7620f3b08a35bab4fcd59e5037d2f87900b08e2c085e",
+        "timestampIso": "2026-12-06T15:36:25.685Z"
+      },
+      "stageTimestamps": {
+        "stage1_x402Settled": "2026-12-06T15:35:51.770Z",
+        "stage2_ensResolved": "2026-12-06T15:35:53.688Z",
+        "stage3_scoutsCompleted": "2026-12-06T15:36:08.525Z",
+        "stage4_skepticAudited": "2026-12-06T15:36:14.782Z",
+        "stage5_executionDone": "2026-12-06T15:36:22.137Z",
+        "stage6_ledgerAndVaultDone": "2026-12-06T15:36:25.692Z"
+      }
+    },
+    {
+      "schema": "livery.audit-bundle.v1",
+      "roundId": "rnd_004_mxbzya4r",
+      "roundNumber": 4,
+      "mode": "JUDGE_SANDBOX",
+      "startedAtIso": "2026-12-06T15:29:01.131Z",
+      "completedAtIso": "2026-12-06T15:29:30.827Z",
+      "ensParentDomain": "livery.eth",
+      "sepoliaResolvedAtBlock": "12283072",
+      "x402Handshake": {
+        "challengeStatus": 402,
+        "x402Version": 2,
+        "network": "hedera:testnet",
+        "scheme": "exact",
+        "asset": "0.0.0",
+        "payerAccountId": "0.0.11758397",
+        "payToAccountId": "0.0.11758399",
+        "settledTinybars": "5000000",
+        "facilitatorUrl": "https://api.testnet.blocky402.com",
+        "facilitatorFeePayer": "0.0.7162784",
+        "selfPaymentFirewallStatus": "SANDBOX_ISOLATED",
+        "settlementTxId": "0.0.7162784@1796570932.074512679",
+        "hashScanSettlementUrl": "https://hashscan.io/testnet/transaction/0.0.7162784%401796570932.074512679"
+      },
+      "snapshot": {
+        "fetchedAtIso": "2026-12-06T15:29:09.242Z",
+        "hbarUsd": 0.05162358,
+        "sauceUsd": 3.1235730658779484,
+        "hbarSauceRatio": 0.016527,
+        "quotedSauceOutForDefaultSwap": 10.975682,
+        "quotedRouterUsed": "SAUCERSWAP_V1",
+        "supraPairId": 75,
+        "supraPairLabel": "HBAR/USDT",
+        "supraPriceUsdt": 0.05051,
+        "supraUpdatedAtUnixSec": 1796568346,
+        "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+        "supraContractVerified": true,
+        "rollingMomentumBps": -53.9,
+        "zScoreDeviation": 0.58,
+        "estimatedSlippageBps": 30,
+        "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+        "isCachedFallback": false
+      },
+      "proposals": [
+        {
+          "scoutEns": "nova228.livery.eth",
+          "strategy": "MEAN_REVERSION",
+          "action": "HOLD_WHBAR",
+          "recommendedAmountHbar": 0,
+          "confidenceBps": 6594,
+          "reputationScore": 85,
+          "effectiveRankScore": 5604.9,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T15:29:09.242Z",
+            "hbarUsd": 0.05162358,
+            "sauceUsd": 3.1235730658779484,
+            "hbarSauceRatio": 0.016527,
+            "quotedSauceOutForDefaultSwap": 10.975682,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.05051,
+            "supraUpdatedAtUnixSec": 1796568346,
+            "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+            "supraContractVerified": true,
+            "rollingMomentumBps": -53.9,
+            "zScoreDeviation": 0.58,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "WHBAR/SAUCE z-score deviation is 0.58, strictly below the 1.8 gen-1 mean-reversion entry threshold (Supra $0.0505). Recommending HOLD_WHBAR rather than chasing a -53.9 bps tick.",
+          "thesisSource": "DETERMINISTIC_QUANT_FALLBACK",
+          "baseRfpTxId": "0.0.7162784@1796570937.329246216",
+          "winnerBountyTxId": "0.0.7162784@1796570960.459702452",
+          "dataFeedCostTxId": "0.0.7162784@1796570942.671896109"
+        },
+        {
+          "scoutEns": "alpha.livery.eth",
+          "strategy": "MOMENTUM",
+          "action": "SWAP_WHBAR_TO_SAUCE",
+          "recommendedAmountHbar": 0.2,
+          "confidenceBps": 7500,
+          "reputationScore": 90,
+          "effectiveRankScore": 6750,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T15:29:09.242Z",
+            "hbarUsd": 0.05162358,
+            "sauceUsd": 3.1235730658779484,
+            "hbarSauceRatio": 0.016527,
+            "quotedSauceOutForDefaultSwap": 10.975682,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.05051,
+            "supraUpdatedAtUnixSec": 1796568346,
+            "supraReferenceRaw": "HBAR/USDT:50510000000000000@1796568346",
+            "supraContractVerified": true,
+            "rollingMomentumBps": -53.9,
+            "zScoreDeviation": 0.58,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "SWAP_WHBAR_TO_SAUCE with 7500 confidenceBps because estimatedSlippageBps is 30, below constitutionMaxSlippageBps 150. rollingMomentumBps is -53.9 and zScoreDeviation is 0.58, both below the zScoreThreshold 1.5, while 0.2 HBAR quotes 10.975682 SAUCE on SAUCERSWAP_V1.",
+          "thesisSource": "TOKENROUTER_OPENAI",
+          "baseRfpTxId": "0.0.7162784@1796570948.174806151",
+          "winnerBountyTxId": null,
+          "dataFeedCostTxId": "0.0.7162784@1796570949.874936043"
+        }
+      ],
+      "skepticVerdict": {
+        "skepticEns": "skeptic.livery.eth",
+        "winningScoutEns": "nova228.livery.eth",
+        "decision": "APPROVED",
+        "reasonCode": "ALL_CHECKS_PASSED",
+        "checks": {
+          "numbersMatchLiveFeed": true,
+          "slippageWithinConstitution": true,
+          "feedFreshUnder120s": true
+        },
+        "appliedMaxSlippageBps": 150,
+        "observedSlippageBps": 30,
+        "critique": "The pre-trade risk audit for nova228.livery.eth is APPROVED as all invariant checks passed with observed slippage of 30 basis points well within the applied maximum threshold of 150 basis points, while HBAR traded at 0.05162358 USD against the Supra oracle price of 0.05051 USDT with quoted sauce output of 10.975682 units. This audit verdict confirms compliance with Livery guild risk parameters and authorizes execution on Hedera's hashgraph consensus network.",
+        "x402AuditFeeTxId": "0.0.7162784@1796570950.899282426",
+        "hcsTopicId": "0.0.11758402",
+        "hcsSequenceNumber": 11,
+        "consensusStatus": "CONSENSUS_FINALIZED",
+        "hashScanTopicUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "hashScanTxUrl": "https://hashscan.io/testnet/transaction/0.0.11758396%401796570955.018244366"
+      },
+      "cashflow": {
+        "grossRevenueTinybars": "5000000",
+        "totalScoutPayoutsTinybars": "2000000",
+        "skepticFeeTinybars": "500000",
+        "grossOperatingProfitTinybars": "2500000",
+        "grossMarginPct": 50,
+        "networkFeeTinybars": "200000",
+        "netOperatingProfitTinybars": "2300000",
+        "netMarginPct": 46
+      },
+      "execution": {
+        "finalAction": "HOLD_WHBAR",
+        "routerUsed": "NONE_CIRCUIT_BREAKER",
+        "amountInHbar": 0,
+        "amountOutSauce": 0,
+        "swapTxId": null,
+        "saucerSwapTxUrl": null,
+        "hcsLedgerTopicId": "0.0.11758402",
+        "hcsLedgerSeq": 12,
+        "hcsLedgerUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "bloxchainVaultTxHash": "0x066437c134735eb96bee9777eb00de2bfa063c0b0a89c1bd3f70c68af3975a96",
+        "erc8004FeedbackTxHash": "0x17da16757714062f361e4e3d665cf81dda810bb22457cb6fb6cc2d99b95c1c85"
+      },
+      "vaultReceipt": {
+        "mode": "ALLOWED_SETTLEMENT",
+        "chainId": 84532,
+        "governedAccount": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+        "callerAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+        "targetAddress": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
+        "requestedValueWei": "100000000000000",
+        "maxValueCapWei": "1000000000000000",
+        "preFlightChecks": [
+          {
+            "rule": "RBAC_CALLER_ROLE",
+            "label": "RuntimeRBAC caller role",
+            "expected": "BROADCASTER_ROLE",
+            "actual": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+            "passed": true
+          },
+          {
+            "rule": "TARGET_AND_SELECTOR_ALLOWLIST",
+            "label": "GuardController target & selector allowlist",
+            "expected": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · recordVerifiedTrade",
+            "actual": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · 0x6583726c",
+            "passed": true
+          },
+          {
+            "rule": "VALUE_CAP_LIMIT",
+            "label": "Per-trade ETH cap (<= 0.0010 ETH)",
+            "expected": "<= 0.0010 ETH",
+            "actual": "0.0001 ETH",
+            "passed": true
+          }
+        ],
+        "decodedRevertReason": null,
+        "onChainOutcome": "EXECUTED",
+        "txHash": "0x066437c134735eb96bee9777eb00de2bfa063c0b0a89c1bd3f70c68af3975a96",
+        "blockNumber": "68245515",
+        "baseScanUrl": "https://sepolia.basescan.org/tx/0x066437c134735eb96bee9777eb00de2bfa063c0b0a89c1bd3f70c68af3975a96",
+        "timestampIso": "2026-12-06T15:29:30.824Z"
+      },
+      "stageTimestamps": {
+        "stage1_x402Settled": "2026-12-06T15:29:01.131Z",
+        "stage2_ensResolved": "2026-12-06T15:29:03.036Z",
+        "stage3_scoutsCompleted": "2026-12-06T15:29:18.403Z",
+        "stage4_skepticAudited": "2026-12-06T15:29:24.200Z",
+        "stage5_executionDone": "2026-12-06T15:29:27.072Z",
+        "stage6_ledgerAndVaultDone": "2026-12-06T15:29:30.827Z"
+      }
+    },
+    {
+      "schema": "livery.audit-bundle.v1",
+      "roundId": "rnd_003_mxbkiody",
+      "roundNumber": 3,
+      "mode": "JUDGE_SANDBOX",
+      "startedAtIso": "2026-12-06T08:16:58.870Z",
+      "completedAtIso": "2026-12-06T08:17:35.471Z",
+      "ensParentDomain": "livery.eth",
+      "sepoliaResolvedAtBlock": "12281149",
+      "x402Handshake": {
+        "challengeStatus": 402,
+        "x402Version": 2,
+        "network": "hedera:testnet",
+        "scheme": "exact",
+        "asset": "0.0.0",
+        "payerAccountId": "0.0.11758397",
+        "payToAccountId": "0.0.11758399",
+        "settledTinybars": "5000000",
+        "facilitatorUrl": "https://api.testnet.blocky402.com",
+        "facilitatorFeePayer": "0.0.7162784",
+        "selfPaymentFirewallStatus": "SANDBOX_ISOLATED",
+        "settlementTxId": "0.0.7162784@1796545012.176450357",
+        "hashScanSettlementUrl": "https://hashscan.io/testnet/transaction/0.0.7162784%401796545012.176450357"
+      },
+      "snapshot": {
+        "fetchedAtIso": "2026-12-06T08:16:43.031Z",
+        "hbarUsd": 0.04849711,
+        "sauceUsd": 2.93360815650313,
+        "hbarSauceRatio": 0.016532,
+        "quotedSauceOutForDefaultSwap": 11.003685,
+        "quotedRouterUsed": "SAUCERSWAP_V1",
+        "supraPairId": 75,
+        "supraPairLabel": "HBAR/USDT",
+        "supraPriceUsdt": 0.04861,
+        "supraUpdatedAtUnixSec": 1796543146,
+        "supraReferenceRaw": "HBAR/USDT:48610000000000000@1796543146",
+        "supraContractVerified": true,
+        "rollingMomentumBps": 18,
+        "zScoreDeviation": 1.7,
+        "estimatedSlippageBps": 30,
+        "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+        "isCachedFallback": false
+      },
+      "proposals": [
+        {
+          "scoutEns": "alpha.livery.eth",
+          "strategy": "MOMENTUM",
+          "action": "SWAP_WHBAR_TO_SAUCE",
+          "recommendedAmountHbar": 0.2,
+          "confidenceBps": 8224,
+          "reputationScore": 85,
+          "effectiveRankScore": 6990.4,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T08:16:43.031Z",
+            "hbarUsd": 0.04849711,
+            "sauceUsd": 2.93360815650313,
+            "hbarSauceRatio": 0.016532,
+            "quotedSauceOutForDefaultSwap": 11.003685,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.04861,
+            "supraUpdatedAtUnixSec": 1796543146,
+            "supraReferenceRaw": "HBAR/USDT:48610000000000000@1796543146",
+            "supraContractVerified": true,
+            "rollingMomentumBps": 18,
+            "zScoreDeviation": 1.7,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "SWAP_WHBAR_TO_SAUCE is supported by 8224 confidenceBps, 1.7 zScoreDeviation above the 1.5 zScoreThreshold, and 18 rollingMomentumBps. The 30 estimatedSlippageBps is below the 150 constitutionMaxSlippageBps, and 0.2 HBAR is quoted at 11.003685 SAUCE on SAUCERSWAP_V1 with HBAR at 0.04849711 USD and HBAR/USDT at 0.04861.",
+          "thesisSource": "TOKENROUTER_OPENAI",
+          "baseRfpTxId": "0.0.7162784@1796545017.046885073",
+          "winnerBountyTxId": "0.0.7162784@1796545036.863803020",
+          "dataFeedCostTxId": "0.0.7162784@1796545016.205269706"
+        },
+        {
+          "scoutEns": "scout-3.livery.eth",
+          "strategy": "MEAN_REVERSION",
+          "action": "HOLD_WHBAR",
+          "recommendedAmountHbar": 0,
+          "confidenceBps": 7509,
+          "reputationScore": 85,
+          "effectiveRankScore": 6382.65,
+          "snapshot": {
+            "fetchedAtIso": "2026-12-06T08:17:14.767Z",
+            "hbarUsd": 0.04846961,
+            "sauceUsd": 2.931944476881324,
+            "hbarSauceRatio": 0.016532,
+            "quotedSauceOutForDefaultSwap": 11.003685,
+            "quotedRouterUsed": "SAUCERSWAP_V1",
+            "supraPairId": 75,
+            "supraPairLabel": "HBAR/USDT",
+            "supraPriceUsdt": 0.04861,
+            "supraUpdatedAtUnixSec": 1796543146,
+            "supraReferenceRaw": "HBAR/USDT:48610000000000000@1796543146",
+            "supraContractVerified": true,
+            "rollingMomentumBps": 14,
+            "zScoreDeviation": 1.45,
+            "estimatedSlippageBps": 30,
+            "sourceUrl": "https://test-api.saucerswap.finance/tokens",
+            "isCachedFallback": false
+          },
+          "rationale": "WHBAR/SAUCE z-score deviation is 1.45, strictly below the 2.2 gen-2 mean-reversion entry threshold (Supra $0.0486). Recommending HOLD_WHBAR rather than chasing a 14 bps tick.",
+          "thesisSource": "DETERMINISTIC_QUANT_FALLBACK",
+          "baseRfpTxId": "0.0.7162784@1796545025.503543242",
+          "winnerBountyTxId": null,
+          "dataFeedCostTxId": "0.0.7162784@1796545026.930761071"
+        }
+      ],
+      "skepticVerdict": {
+        "skepticEns": "skeptic.livery.eth",
+        "winningScoutEns": "alpha.livery.eth",
+        "decision": "APPROVED",
+        "reasonCode": "ALL_CHECKS_PASSED",
+        "checks": {
+          "numbersMatchLiveFeed": true,
+          "slippageWithinConstitution": true,
+          "feedFreshUnder120s": true
+        },
+        "appliedMaxSlippageBps": 150,
+        "observedSlippageBps": 30,
+        "critique": "The pre-trade risk audit for alpha.livery.eth is APPROVED with all checks passed, confirming observed slippage of 30 basis points remains well within the applied maximum threshold of 150 basis points against current HBAR valuation of 0.04846961 USD. Quoted sauce output of 11.003685 units reflects favorable execution pricing relative to Supra oracle reference of 0.04861 USDT, validating trade readiness for settlement on Hedera.",
+        "x402AuditFeeTxId": "0.0.7162784@1796545030.748567581",
+        "hcsTopicId": "0.0.11758402",
+        "hcsSequenceNumber": 5,
+        "consensusStatus": "CONSENSUS_FINALIZED",
+        "hashScanTopicUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "hashScanTxUrl": "https://hashscan.io/testnet/transaction/0.0.11758396%401796545036.115212356"
+      },
+      "cashflow": {
+        "grossRevenueTinybars": "5000000",
+        "totalScoutPayoutsTinybars": "2000000",
+        "skepticFeeTinybars": "500000",
+        "grossOperatingProfitTinybars": "2500000",
+        "grossMarginPct": 50,
+        "networkFeeTinybars": "200000",
+        "netOperatingProfitTinybars": "2300000",
+        "netMarginPct": 46
+      },
+      "execution": {
+        "finalAction": "SWAP_WHBAR_TO_SAUCE",
+        "routerUsed": "SAUCERSWAP_V1",
+        "amountInHbar": 0.2,
+        "amountOutSauce": 11.003685,
+        "swapTxId": "0.0.11758399@1796545045.774334951",
+        "saucerSwapTxUrl": "https://hashscan.io/testnet/transaction/0.0.11758399%401796545045.774334951",
+        "hcsLedgerTopicId": "0.0.11758402",
+        "hcsLedgerSeq": 6,
+        "hcsLedgerUrl": "https://hashscan.io/testnet/topic/0.0.11758402",
+        "bloxchainVaultTxHash": "0x2728553f2b05138e2d7d0e4f90e5521dde0102bedb0a6eac2d7212a391bc091a",
+        "erc8004FeedbackTxHash": "0x07c1ca4bfd7287bcaa9e39ecd1104145b049002aa71f8c72dc4485e8064efd5b"
+      },
+      "vaultReceipt": {
+        "mode": "ALLOWED_SETTLEMENT",
+        "chainId": 84532,
+        "governedAccount": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+        "callerAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+        "targetAddress": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
+        "requestedValueWei": "100000000000000",
+        "maxValueCapWei": "1000000000000000",
+        "preFlightChecks": [
+          {
+            "rule": "RBAC_CALLER_ROLE",
+            "label": "RuntimeRBAC caller role",
+            "expected": "BROADCASTER_ROLE",
+            "actual": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+            "passed": true
+          },
+          {
+            "rule": "TARGET_AND_SELECTOR_ALLOWLIST",
+            "label": "GuardController target & selector allowlist",
+            "expected": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · recordVerifiedTrade",
+            "actual": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · 0x6583726c",
+            "passed": true
+          },
+          {
+            "rule": "VALUE_CAP_LIMIT",
+            "label": "Per-trade ETH cap (<= 0.0010 ETH)",
+            "expected": "<= 0.0010 ETH",
+            "actual": "0.0001 ETH",
+            "passed": true
+          }
+        ],
+        "decodedRevertReason": null,
+        "onChainOutcome": "EXECUTED",
+        "txHash": "0x2728553f2b05138e2d7d0e4f90e5521dde0102bedb0a6eac2d7212a391bc091a",
+        "blockNumber": "68115933",
+        "baseScanUrl": "https://sepolia.basescan.org/tx/0x2728553f2b05138e2d7d0e4f90e5521dde0102bedb0a6eac2d7212a391bc091a",
+        "timestampIso": "2026-12-06T08:17:35.467Z"
+      },
+      "stageTimestamps": {
+        "stage1_x402Settled": "2026-12-06T08:16:58.870Z",
+        "stage2_ensResolved": "2026-12-06T08:17:00.847Z",
+        "stage3_scoutsCompleted": "2026-12-06T08:17:17.597Z",
+        "stage4_skepticAudited": "2026-12-06T08:17:24.493Z",
+        "stage5_executionDone": "2026-12-06T08:17:31.735Z",
+        "stage6_ledgerAndVaultDone": "2026-12-06T08:17:35.471Z"
+      }
+    },
     {
       "schema": "livery.audit-bundle.v1",
       "roundId": "rnd_002_mxbjd7vv",

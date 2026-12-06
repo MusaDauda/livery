@@ -18,6 +18,7 @@ import {
   computeRoundCashflow,
   formatHbar,
   hashScanTopicUrl,
+  hbarToTinybars,
   tinybarsToHbarNumber,
   type AdaptivePricingQuote,
   type AgentLiveryCard,
@@ -323,9 +324,25 @@ export class GuildOrchestrator {
    */
   async runIsolatedSandboxRound(options?: {
     simulateSlippageStress?: boolean;
+    preferredScoutLabel?: string;
+    customMaxSlippageBps?: number;
+    swapAmountHbar?: number;
+    signalOnly?: boolean;
+    skipSwap?: boolean;
   }): Promise<{ bundle: RoundAuditBundle; attachedToInFlight: boolean }> {
     const isStress = Boolean(options?.simulateSlippageStress);
-    const existing = isStress ? this.inFlightStressSandbox : this.inFlightStandardSandbox;
+    const skipStage5Swap = Boolean(options?.signalOnly || options?.skipSwap);
+    const hasCustomParams = Boolean(
+      options?.preferredScoutLabel ||
+        options?.customMaxSlippageBps !== undefined ||
+        options?.swapAmountHbar !== undefined ||
+        skipStage5Swap,
+    );
+    const existing = hasCustomParams
+      ? null
+      : isStress
+        ? this.inFlightStressSandbox
+        : this.inFlightStandardSandbox;
     if (existing) {
       return { bundle: await existing, attachedToInFlight: true };
     }
@@ -338,7 +355,7 @@ export class GuildOrchestrator {
       const callerPk = process.env.SANDBOX_CALLER_HEDERA_PRIVATE_KEY?.trim();
       if (!callerId || !callerPk) {
         throw new Error(
-          'Missing SANDBOX_CALLER_HEDERA_ACCOUNT_ID / PRIVATE_KEY in .env; run `npm run bootstrap:hedera`.',
+          'Missing caller Hedera account credentials in .env; run `npm run bootstrap:hedera`.',
         );
       }
 
@@ -358,31 +375,40 @@ export class GuildOrchestrator {
         x402Wire: paid.data.wire,
         revenueTinybars: BigInt(paid.data.wire.settledTinybars),
         simulateSlippageStress: isStress,
+        preferredScoutLabel: options?.preferredScoutLabel,
+        customMaxSlippageBps: options?.customMaxSlippageBps,
+        swapAmountHbar: options?.swapAmountHbar,
+        signalOnly: skipStage5Swap,
       });
     })();
 
-    if (isStress) {
-      this.inFlightStressSandbox = promise;
-    } else {
-      this.inFlightStandardSandbox = promise;
+    if (!hasCustomParams) {
+      if (isStress) {
+        this.inFlightStressSandbox = promise;
+      } else {
+        this.inFlightStandardSandbox = promise;
+      }
     }
 
     try {
       const bundle = await promise;
       return { bundle, attachedToInFlight: false };
     } finally {
-      if (isStress) {
-        this.inFlightStressSandbox = null;
-      } else {
-        this.inFlightStandardSandbox = null;
+      if (!hasCustomParams) {
+        if (isStress) {
+          this.inFlightStressSandbox = null;
+        } else {
+          this.inFlightStandardSandbox = null;
+        }
       }
     }
   }
 
   /**
    * Core 6-stage Guild Market Loop invoked by BOTH:
-   *  - `POST /api/x402/market-call` (`AUDITED_EXTERNAL` after Blocky402 settlement & 403 firewall), and
-   *  - `POST /api/sandbox/demo-round` (`JUDGE_SANDBOX` after isolated `SANDBOX_CALLER -> SANDBOX_DESK` settlement).
+   *  - `POST /api/x402/market-call` (`AUDITED_EXTERNAL` after Blocky402 settlement & 403 firewall),
+   *  - `POST /api/market/execute-signal` (consumer signal unlock & protected swap), and
+   *  - `POST /api/sandbox/demo-round` (isolated `JUDGE_SANDBOX` settlement).
    */
   async executeSixStageRound(params: {
     mode: RoundMode;
@@ -390,8 +416,24 @@ export class GuildOrchestrator {
     revenueTinybars: bigint;
     pricing?: AdaptivePricingQuote;
     simulateSlippageStress?: boolean;
+    preferredScoutLabel?: string;
+    customMaxSlippageBps?: number;
+    swapAmountHbar?: number;
+    signalOnly?: boolean;
+    skipSwap?: boolean;
   }): Promise<RoundAuditBundle> {
-    const { mode, x402Wire, revenueTinybars, simulateSlippageStress = false } = params;
+    const {
+      mode,
+      x402Wire,
+      revenueTinybars,
+      simulateSlippageStress = false,
+      preferredScoutLabel,
+      customMaxSlippageBps,
+      swapAmountHbar,
+      signalOnly = false,
+      skipSwap = false,
+    } = params;
+    const isSignalOnly = Boolean(signalOnly || skipSwap);
     const manifest = loadManifest();
 
     const roundNumber =
@@ -470,12 +512,36 @@ export class GuildOrchestrator {
         recentCallsIn10Min: this.getRecentExternalCallCount(),
       });
 
-    // Prefer 1 momentum + 1 mean-reversion when 2 scouts are hired
+    const normalizedPreferredLabel = preferredScoutLabel
+      ? preferredScoutLabel.trim().toLowerCase().split('.')[0]
+      : undefined;
+    const preferredCard =
+      normalizedPreferredLabel && normalizedPreferredLabel !== 'desk'
+        ? activeScoutsAll.find((c) => c.label.toLowerCase() === normalizedPreferredLabel)
+        : undefined;
+
+    // Prioritize explicitly requested active Scout first, then pair with complementary role
     const selectedScouts: AgentLiveryCard[] = [];
-    const momentum = activeScoutsAll.find((c) => c.role === 'SCOUT_MOMENTUM');
-    const meanRev = activeScoutsAll.find((c) => c.role === 'SCOUT_MEAN_REV');
-    if (momentum) selectedScouts.push(momentum);
-    if (pricing.maxScoutsToHire === 2 && meanRev) selectedScouts.push(meanRev);
+    if (preferredCard) selectedScouts.push(preferredCard);
+
+    const momentum = activeScoutsAll.find(
+      (c) => c.role === 'SCOUT_MOMENTUM' && !selectedScouts.some((x) => x.label === c.label),
+    );
+    const meanRev = activeScoutsAll.find(
+      (c) => c.role === 'SCOUT_MEAN_REV' && !selectedScouts.some((x) => x.label === c.label),
+    );
+    if (selectedScouts.length < pricing.maxScoutsToHire) {
+      if (preferredCard?.role === 'SCOUT_MOMENTUM' && meanRev) {
+        selectedScouts.push(meanRev);
+      } else if (preferredCard?.role === 'SCOUT_MEAN_REV' && momentum) {
+        selectedScouts.push(momentum);
+      } else {
+        if (momentum) selectedScouts.push(momentum);
+        if (selectedScouts.length < pricing.maxScoutsToHire && meanRev) {
+          selectedScouts.push(meanRev);
+        }
+      }
+    }
     for (const s of activeScoutsAll) {
       if (selectedScouts.length >= pricing.maxScoutsToHire) break;
       if (!selectedScouts.some((x) => x.label === s.label)) selectedScouts.push(s);
@@ -501,13 +567,26 @@ export class GuildOrchestrator {
     }
     stageTimestamps.stage3_scoutsCompleted = new Date().toISOString();
 
-    const winningProposal = selectWinningProposal(proposals);
+    const preferredProposal = preferredCard
+      ? proposals.find((p) => p.scoutEns.toLowerCase() === preferredCard.ensName.toLowerCase())
+      : undefined;
+    const winningProposal = preferredProposal ?? selectWinningProposal(proposals);
     const winningScoutCard =
       selectedScouts.find((c) => c.ensName === winningProposal.scoutEns) ?? selectedScouts[0]!;
-    const appliedMaxSlippageBps = Math.min(
+    const constitutionMaxSlippageBps = Math.min(
       deskCard?.maxSlippageBps ?? 150,
       winningScoutCard.maxSlippageBps,
     );
+    const sanitizedCustomCap =
+      customMaxSlippageBps !== undefined &&
+      Number.isFinite(customMaxSlippageBps) &&
+      customMaxSlippageBps > 0
+        ? Math.max(10, Math.round(customMaxSlippageBps))
+        : undefined;
+    const appliedMaxSlippageBps =
+      sanitizedCustomCap !== undefined
+        ? Math.min(constitutionMaxSlippageBps, sanitizedCustomCap)
+        : constitutionMaxSlippageBps;
 
     // Stage 4: Desk hires Skeptic Auditor via internal x402 (0.0050 HBAR) -> stamps HCS Debate topic
     const referenceSnapshot: LiveMarketSnapshot = await fetchVerifiedMarketSnapshot();
@@ -558,11 +637,23 @@ export class GuildOrchestrator {
     let swapTxId: string | null = null;
     let saucerSwapTxUrl: string | null = null;
 
-    if (approved && winningProposal.action === 'SWAP_WHBAR_TO_SAUCE') {
+    let amountInTinybarsToSwap: bigint = GUILD_ECONOMICS_TINYBARS.defaultMicroSwapAmount;
+    if (swapAmountHbar !== undefined && Number.isFinite(swapAmountHbar) && swapAmountHbar > 0) {
+      const requestedTiny = hbarToTinybars(Math.min(swapAmountHbar, 2.0).toFixed(8));
+      if (requestedTiny >= 5_000_000n) {
+        const liveDeskBal = await getMirrorBalanceTinybars(deskAccountId).catch(() => 0n);
+        const gasReserve = 100_000_000n; // 1.0 HBAR minimum gas/x402 reserve
+        if (liveDeskBal > gasReserve + requestedTiny) {
+          amountInTinybarsToSwap = requestedTiny;
+        }
+      }
+    }
+
+    if (approved && !isSignalOnly && winningProposal.action === 'SWAP_WHBAR_TO_SAUCE') {
       const swap = await executeSaucerSwapWhbarToSauce({
         accountId: deskAccountId,
         privateKeyHex: deskPrivateKey,
-        amountInTinybars: GUILD_ECONOMICS_TINYBARS.defaultMicroSwapAmount,
+        amountInTinybars: amountInTinybarsToSwap,
         maxSlippageBps: appliedMaxSlippageBps,
       });
       finalAction = 'SWAP_WHBAR_TO_SAUCE';
@@ -579,7 +670,10 @@ export class GuildOrchestrator {
           reasonCode: skepticVerdict.reasonCode,
           observedSlippageBps: skepticVerdict.observedSlippageBps,
           appliedMaxSlippageBps,
-          capitalPreservedHbar: 0.2,
+          capitalPreservedHbar: isSignalOnly
+            ? 0
+            : Number((Number(amountInTinybarsToSwap) / 1e8).toFixed(4)),
+          signalOnly: isSignalOnly,
         },
         { roundId, mode, stage: 5 },
       );
@@ -618,10 +712,8 @@ export class GuildOrchestrator {
     }).finally(() => deskClient.close());
 
     const vaultPromise: Promise<VaultGuardrailReceipt | null> = approved
-      ? executeAllowedSettlement(roundId, flow.netOperatingProfitTinybars).catch(
-          () => manifest.vault.latestAllowedVaultTx ?? null,
-        )
-      : Promise.resolve(manifest.vault.latestAllowedVaultTx ?? null);
+      ? executeAllowedSettlement(roundId, flow.netOperatingProfitTinybars).catch(() => null)
+      : Promise.resolve(null);
 
     const [hcsLedgerStamp, vaultReceipt] = await Promise.all([hcsPromise, vaultPromise]);
     stageTimestamps.stage6_ledgerAndVaultDone = new Date().toISOString();

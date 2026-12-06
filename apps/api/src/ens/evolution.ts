@@ -62,13 +62,13 @@ import {
 } from './resolver.js';
 
 const ONE_YEAR_SEC = 365n * 24n * 60n * 60n;
-const sepoliaWriteMutex = new AsyncMutex();
+export const sepoliaWriteMutex = new AsyncMutex();
 
-function dnsEncodeHex(name: string): Hex {
+export function dnsEncodeHex(name: string): Hex {
   return bytesToHex(packetToBytes(name));
 }
 
-function createSepoliaWallet() {
+export function createSepoliaWallet() {
   const cfg = parseEnvConfig();
   if (!cfg.evmDeployerPrivateKey) {
     throw new Error('EVM_DEPLOYER_PRIVATE_KEY is missing in .env');
@@ -93,7 +93,7 @@ function createSepoliaWallet() {
   };
 }
 
-function extractMintedAgentId(
+export function extractMintedAgentId(
   logs: readonly { address: string; data: Hex; topics: readonly Hex[] }[],
 ): string {
   const target = ERC8004_TESTNET.identityRegistry.toLowerCase();

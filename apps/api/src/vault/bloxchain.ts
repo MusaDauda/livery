@@ -53,8 +53,8 @@ const RECORD_TRADE_OP_NAME = 'LIVERY_RECORD_TRADE';
 const RECORD_TRADE_OP_TYPE = keccak256(toHex(RECORD_TRADE_OP_NAME));
 
 const SETTLEMENT_VAULT_ABI = parseAbi([
-  'function tradeCount() external view returns (uint256)',
-  'function MAX_SETTLEMENT_WEI() external view returns (uint256)',
+  'function totalSettlements() external view returns (uint256)',
+  'function MAX_TRADE_VALUE() external view returns (uint256)',
   'function recordVerifiedTrade(bytes32 roundIdHash, uint256 netProfitTinybars) external payable',
   'error ValueExceedsCap(uint256 requested, uint256 maxAllowed)',
 ]);
@@ -160,7 +160,7 @@ export async function getStrongroomStatus(): Promise<StrongroomStatus> {
       .readContract({
         address: settlementVaultAddress,
         abi: SETTLEMENT_VAULT_ABI,
-        functionName: 'tradeCount',
+        functionName: 'totalSettlements',
       })
       .catch(() => 0n),
   ]);

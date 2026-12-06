@@ -12,7 +12,12 @@ import {
   GUILD_ECONOMICS_TINYBARS,
   HEDERA_COMPLIANCE_DESCRIPTION,
   HEDERA_TESTNET,
+  hashScanAccountUrl,
+  hbarToTinybars,
   parseEnvConfig,
+  sepoliaAddressUrl,
+  sepoliaTxUrl,
+  tinybarsToHbarNumber,
   type AgentLiveryCard,
   type LiveMarketSnapshot,
   type RoundMode,
@@ -20,12 +25,16 @@ import {
 } from '@livery/shared';
 import { ENV_PATH, getAgentHederaEnvKeys, loadManifest } from './lib/manifest.js';
 import { sseHub } from './lib/sse.js';
-import { createHederaEcdsaClient } from './hedera/client.js';
+import { createHederaEcdsaClient, getMirrorBalanceTinybars } from './hedera/client.js';
 import {
   appendHcsJsonEnvelope,
   createGuildAgentKitGovernance,
 } from './hedera/hcs-ledger.js';
-import { fetchVerifiedMarketSnapshot, getMarketHistory } from './hedera/market-feeds.js';
+import {
+  fetchVerifiedMarketSnapshot,
+  getMarketHistory,
+  readLivePoolQuotes,
+} from './hedera/market-feeds.js';
 import {
   enforceX402Payment,
   getCachedFacilitatorFeePayer,
@@ -39,10 +48,27 @@ import {
   stripLiveryAndSpawnReplacement,
 } from './ens/evolution.js';
 import {
+  CreatorApiError,
+  checkEnsSubnameAvailability,
+  mintCreatorAgentLive,
+  readEnsCreatorTextRecords,
+  type MintCreatorAgentInput,
+} from './ens/creator.js';
+import {
   executeAllowedSettlement,
   getStrongroomStatus,
   simulateRogueDrainAttack,
 } from './vault/bloxchain.js';
+import {
+  MarketplaceApiError,
+  addSpreadAlert,
+  enrichAgentCardWithProfile,
+  executeLiveVaultOperation,
+  getLivePortfolio,
+  getLiveVaultCatalog,
+  listSpreadAlerts,
+  loadMarketplaceState,
+} from './vault/marketplace-state.js';
 import { probeUniswapV4Standby } from './vault/uniswap-backup.js';
 import { buildScoutProposal } from './agents/scouts.js';
 import { runSkepticAudit } from './agents/skeptic.js';
@@ -171,6 +197,455 @@ export async function buildApiServer() {
     };
   });
 
+  // --- Live Consumer Market Quote & 6-Stage Signal Execution Routes ---
+  app.get('/api/market/quote', async (req, reply) => {
+    const query = req.query as { amountHbar?: string; maxSlippageBps?: string };
+    const parsedAmount = query.amountHbar !== undefined ? Number(query.amountHbar) : 25;
+    const parsedSlip = query.maxSlippageBps !== undefined ? Number(query.maxSlippageBps) : 100;
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > 1_000_000) {
+      return reply.code(400).send({
+        error: 'InvalidAmount',
+        message: 'amountHbar must be a positive number up to 1,000,000.',
+      });
+    }
+    const maxSlippageBps =
+      Number.isFinite(parsedSlip) && parsedSlip >= 1 ? Math.min(5000, Math.round(parsedSlip)) : 100;
+
+    const amountInHbar = Number(parsedAmount.toFixed(6));
+    const amountInTinybars = hbarToTinybars(amountInHbar.toFixed(8));
+    const [snapshot, poolQuote] = await Promise.all([
+      fetchVerifiedMarketSnapshot(),
+      readLivePoolQuotes(amountInTinybars),
+    ]);
+
+    const fallbackPoolUnit =
+      snapshot.quotedSauceOutForDefaultSwap && snapshot.quotedSauceOutForDefaultSwap > 0
+        ? snapshot.quotedSauceOutForDefaultSwap / 0.2
+        : 54.87;
+    const unitRate =
+      poolQuote.bestOutSauce > 0 ? poolQuote.bestOutSauce / amountInHbar : fallbackPoolUnit;
+    const unitSaucePerHbar = Number(unitRate.toFixed(6));
+
+    const estimatedOutSauce =
+      poolQuote.bestOutSauce > 0
+        ? Number(poolQuote.bestOutSauce.toFixed(6))
+        : Number((amountInHbar * unitRate).toFixed(6));
+    const amountInUsd = Number((amountInHbar * snapshot.hbarUsd).toFixed(4));
+    const estimatedSlippageBps = poolQuote.estimatedSlippageBps;
+    const impliedSauceUsd = unitRate > 0 ? snapshot.hbarUsd / unitRate : snapshot.sauceUsd;
+    const isSkewedSauceUsd =
+      snapshot.sauceUsd <= 0 ||
+      snapshot.sauceUsd > impliedSauceUsd * 2 ||
+      snapshot.sauceUsd < impliedSauceUsd * 0.5;
+    const estimatedOutUsd = isSkewedSauceUsd
+      ? Number(
+          (estimatedOutSauce * impliedSauceUsd * (1 - estimatedSlippageBps / 10_000)).toFixed(4),
+        )
+      : Number((estimatedOutSauce * snapshot.sauceUsd).toFixed(4));
+
+    return {
+      amountInHbar,
+      estimatedOutSauce,
+      unitSaucePerHbar,
+      hbarUsd: snapshot.hbarUsd,
+      sauceUsd: snapshot.sauceUsd,
+      hbarSauceRatio: snapshot.hbarSauceRatio,
+      amountInUsd,
+      estimatedOutUsd,
+      routerUsed: poolQuote.bestRouter,
+      estimatedSlippageBps,
+      maxSlippageBps,
+      withinSlippageCap: estimatedSlippageBps <= maxSlippageBps,
+      supraPriceUsdt: snapshot.supraPriceUsdt ?? null,
+      supraPairLabel: snapshot.supraPairLabel ?? null,
+      poolAddress: HEDERA_TESTNET.contracts.whbarSauceV2Pool.evmAddress,
+      fetchedAtIso: new Date().toISOString(),
+    };
+  });
+
+  app.post('/api/market/execute-signal', async (req, reply) => {
+    const body = (req.body ?? {}) as {
+      scoutLabel?: string;
+      amountInHbar?: number;
+      maxSlippageBps?: number;
+      simulateSlippageStress?: boolean;
+      signalOnly?: boolean;
+      skipSwap?: boolean;
+      externalBuyerAccountId?: string;
+      externalBuyerPrivateKey?: string;
+    };
+
+    const preferredScoutLabel = typeof body.scoutLabel === 'string' ? body.scoutLabel : undefined;
+    const swapAmountHbar =
+      body.amountInHbar !== undefined && Number.isFinite(Number(body.amountInHbar))
+        ? Number(body.amountInHbar)
+        : undefined;
+    const customMaxSlippageBps =
+      body.maxSlippageBps !== undefined && Number.isFinite(Number(body.maxSlippageBps))
+        ? Number(body.maxSlippageBps)
+        : undefined;
+    const simulateSlippageStress = Boolean(body.simulateSlippageStress);
+    const signalOnly = Boolean(body.signalOnly || body.skipSwap);
+
+    const extId =
+      typeof body.externalBuyerAccountId === 'string' ? body.externalBuyerAccountId.trim() : '';
+    const extPk =
+      typeof body.externalBuyerPrivateKey === 'string' ? body.externalBuyerPrivateKey.trim() : '';
+
+    try {
+      if (extId || extPk) {
+        if (!/^\d+\.\d+\.\d+$/.test(extId) || extPk.length < 64) {
+          return reply.code(400).send({
+            error: 'InvalidExternalBuyerCredentials',
+            message:
+              'externalBuyerAccountId (0.0.xxxxx) and a 32-byte ECDSA private key are both required for AUDITED_EXTERNAL execution.',
+          });
+        }
+
+        const paid = await payAndFetchJson<import('@livery/shared').RoundAuditBundle>({
+          accountId: extId,
+          privateKeyHex: extPk,
+          url: `${orchestrator.getLoopbackBaseUrl()}/api/x402/market-call`,
+          method: 'POST',
+          body: {
+            scoutLabel: preferredScoutLabel,
+            amountInHbar: swapAmountHbar,
+            maxSlippageBps: customMaxSlippageBps,
+            simulateSlippageStress,
+            signalOnly,
+          },
+          maxTinybarsPerCall: 15_000_000n,
+          timeoutMs: 45_000,
+        });
+        return reply
+          .code(200)
+          .header('X-Livery-Single-Flight', 'AUDITED_EXTERNAL')
+          .send(paid.data);
+      }
+
+      const { bundle, attachedToInFlight } = await orchestrator.runIsolatedSandboxRound({
+        preferredScoutLabel,
+        swapAmountHbar,
+        customMaxSlippageBps,
+        simulateSlippageStress,
+        signalOnly,
+      });
+      return reply
+        .code(200)
+        .header('X-Livery-Single-Flight', attachedToInFlight ? 'ATTACHED' : 'FRESH')
+        .send(bundle);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('HTTP 403') || msg.includes('SelfPaymentForbidden')) {
+        return reply.code(403).send({
+          error: 'SelfPaymentForbidden',
+          message: msg,
+        });
+      }
+      return reply.code(500).send({
+        error: 'SignalExecutionFailed',
+        message: msg,
+      });
+    }
+  });
+
+  // --- Marketplace Agent Profiles, Handle Check, Creator Mint & Detail Routes ---
+  app.get('/api/agents/profiles', async (req) => {
+    const query = req.query as { refresh?: string };
+    const forceRefresh = query.refresh === '1' || query.refresh === 'true';
+    const roster = await resolveLiveEnsRoster({
+      forceRefresh,
+      pnlByEns: orchestrator.computePerAgentPnl(),
+    });
+    const rounds = orchestrator.getRounds();
+    const state = loadMarketplaceState();
+
+    const cards = await Promise.all(
+      roster.cards.map(async (card) => {
+        const hasStored = Boolean(state.agentProfiles[card.label.toLowerCase()]);
+        const ensMeta = hasStored ? undefined : await readEnsCreatorTextRecords(card.ensName);
+        return enrichAgentCardWithProfile(card, rounds, ensMeta);
+      }),
+    );
+
+    return {
+      parentDomain: roster.parentDomain,
+      resolvedAtBlock: roster.resolvedAtBlock,
+      universalResolver: roster.universalResolver,
+      cards,
+      fetchedAtIso: new Date().toISOString(),
+    };
+  });
+
+  app.get('/api/agents/check-handle', async (req, reply) => {
+    const query = req.query as { label?: string };
+    try {
+      const result = await checkEnsSubnameAvailability(query.label ?? '');
+      return reply.code(200).send(result);
+    } catch (err) {
+      return reply.code(500).send({
+        error: 'HandleCheckFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  app.post('/api/agents/create', async (req, reply) => {
+    try {
+      const result = await mintCreatorAgentLive((req.body ?? {}) as MintCreatorAgentInput);
+      return reply.code(201).send(result);
+    } catch (err) {
+      if (err instanceof CreatorApiError) {
+        return reply.code(err.statusCode).send({ error: err.code, message: err.message });
+      }
+      return reply.code(500).send({
+        error: 'AgentMintFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  app.get('/api/agents/:ensOrLabel', async (req, reply) => {
+    const { ensOrLabel } = req.params as { ensOrLabel: string };
+    const norm = decodeURIComponent(ensOrLabel).trim().toLowerCase();
+    const shortLabel = norm.split('.')[0] ?? norm;
+
+    const roster = await resolveLiveEnsRoster({ pnlByEns: orchestrator.computePerAgentPnl() });
+    const card = roster.cards.find(
+      (c) =>
+        c.label.toLowerCase() === norm ||
+        c.ensName.toLowerCase() === norm ||
+        c.label.toLowerCase() === shortLabel,
+    );
+    if (!card) {
+      return reply.code(404).send({ error: 'AgentNotFound', identifier: ensOrLabel });
+    }
+
+    const allRounds = orchestrator.getRounds();
+    const agentRounds = allRounds.filter(
+      (r) =>
+        card.role === 'DESK_MASTER' ||
+        card.role === 'SKEPTIC_AUDITOR' ||
+        r.skepticVerdict.winningScoutEns.toLowerCase() === card.ensName.toLowerCase() ||
+        r.proposals.some((p) => p.scoutEns.toLowerCase() === card.ensName.toLowerCase()),
+    );
+
+    const state = loadMarketplaceState();
+    const [ensMeta, balanceTiny] = await Promise.all([
+      state.agentProfiles[card.label.toLowerCase()]
+        ? Promise.resolve(undefined)
+        : readEnsCreatorTextRecords(card.ensName),
+      card.hederaAccountId && card.hederaAccountId !== '0.0.0'
+        ? getMirrorBalanceTinybars(card.hederaAccountId).catch(() => 0n)
+        : Promise.resolve(0n),
+    ]);
+
+    const manifest = loadManifest();
+    const mEntry = manifest.ens.agents[card.label];
+    const agent = enrichAgentCardWithProfile(card, allRounds, ensMeta);
+
+    return {
+      agent,
+      rounds: agentRounds,
+      hederaBalanceHbar: Number(tinybarsToHbarNumber(balanceTiny).toFixed(4)),
+      explorerUrls: {
+        hederaAccount: hashScanAccountUrl(card.hederaAccountId),
+        evmAddress: sepoliaAddressUrl(card.evmAddress),
+        subnameTx: mEntry?.subnameTxHash ? sepoliaTxUrl(mEntry.subnameTxHash) : undefined,
+        erc8004MintTx: mEntry?.erc8004MintTxHash ? sepoliaTxUrl(mEntry.erc8004MintTxHash) : undefined,
+        recordsTx: mEntry?.recordsTxHash ? sepoliaTxUrl(mEntry.recordsTxHash) : undefined,
+      },
+    };
+  });
+
+  // --- Governed Strategy Vaults, Portfolio & Spread Alerts Routes ---
+  app.get('/api/vaults', async () => {
+    return getLiveVaultCatalog();
+  });
+
+  app.post('/api/vaults/deposit', async (req, reply) => {
+    const body = (req.body ?? {}) as {
+      vaultId?: string;
+      amount?: number;
+      asset?: 'ETH' | 'HBAR' | 'SAUCE' | 'USDC';
+      userAddress?: string;
+      walletTxHash?: string;
+    };
+    try {
+      const result = await executeLiveVaultOperation({
+        type: 'DEPOSIT',
+        vaultId: body.vaultId ?? '',
+        amount: Number(body.amount),
+        asset: body.asset,
+        userAddress: body.userAddress,
+        walletTxHash: body.walletTxHash,
+      });
+      return reply.code(200).send(result);
+    } catch (err) {
+      if (err instanceof MarketplaceApiError) {
+        return reply.code(err.statusCode).send({ error: err.code, message: err.message });
+      }
+      return reply.code(500).send({
+        error: 'VaultDepositFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  app.post('/api/vaults/withdraw', async (req, reply) => {
+    const body = (req.body ?? {}) as {
+      vaultId?: string;
+      amount?: number;
+      asset?: 'ETH' | 'HBAR' | 'SAUCE' | 'USDC';
+      userAddress?: string;
+      walletTxHash?: string;
+    };
+    try {
+      const result = await executeLiveVaultOperation({
+        type: 'WITHDRAW',
+        vaultId: body.vaultId ?? '',
+        amount: Number(body.amount),
+        asset: body.asset,
+        userAddress: body.userAddress,
+        walletTxHash: body.walletTxHash,
+      });
+      return reply.code(200).send(result);
+    } catch (err) {
+      if (err instanceof MarketplaceApiError) {
+        return reply.code(err.statusCode).send({ error: err.code, message: err.message });
+      }
+      return reply.code(500).send({
+        error: 'VaultWithdrawFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  app.get('/api/portfolio', async (req) => {
+    const query = req.query as { evmAddress?: string; hederaAccountId?: string };
+    return getLivePortfolio(
+      {
+        evmAddress: query.evmAddress,
+        hederaAccountId: query.hederaAccountId,
+      },
+      orchestrator,
+    );
+  });
+
+  app.get('/api/alerts/spread', async () => {
+    const alerts = listSpreadAlerts();
+    return { alerts, total: alerts.length };
+  });
+
+  app.post('/api/alerts/spread', async (req, reply) => {
+    try {
+      const alert = addSpreadAlert(req.body);
+      return reply.code(201).send({ ok: true, alert });
+    } catch (err) {
+      if (err instanceof MarketplaceApiError) {
+        return reply.code(err.statusCode).send({ error: err.code, message: err.message });
+      }
+      return reply.code(500).send({
+        error: 'CreateAlertFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  // --- Production Safety Verification Routes (Bloxchain Base Sepolia) ---
+  app.post('/api/safety/verify-allowed', async (req, reply) => {
+    const body = (req.body ?? {}) as { roundId?: string; netProfitTinybars?: string };
+    try {
+      const roundId = body.roundId?.trim() || `safety_allowed_${Date.now().toString(36)}`;
+      const profit = body.netProfitTinybars ? BigInt(body.netProfitTinybars) : 2_300_000n;
+      const proof = await executeAllowedSettlement(roundId, profit);
+      return reply.code(200).send(proof);
+    } catch (err) {
+      return reply.code(500).send({
+        error: 'SafetyAllowedCheckFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  app.post('/api/safety/verify-rogue', async (_req, reply) => {
+    try {
+      const proof = await simulateRogueDrainAttack();
+      return reply.code(200).send(proof);
+    } catch (err) {
+      return reply.code(500).send({
+        error: 'SafetyRogueCheckFailed',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  // --- Embeddable Licensed Agent Widget Script ---
+  app.get('/embed/:label.js', async (req, reply) => {
+    const { label } = req.params as { label: string };
+    const norm = label.trim().toLowerCase();
+    if (!/^[a-z0-9-]{2,24}$/.test(norm)) {
+      return reply
+        .code(400)
+        .type('application/javascript; charset=utf-8')
+        .send('/* Invalid Livery agent handle */');
+    }
+
+    const hostHeader = req.headers.host;
+    const proto =
+      typeof req.headers['x-forwarded-proto'] === 'string'
+        ? req.headers['x-forwarded-proto'].split(',')[0]?.trim() || 'http'
+        : 'http';
+    const apiOrigin = hostHeader ? `${proto}://${hostHeader}` : cfg.publicApiBaseUrl;
+    const webOrigin = (process.env.PUBLIC_WEB_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+    const manifest = loadManifest();
+    const parentDomain = manifest.ens.parentDomain ?? 'livery.eth';
+
+    const script = `(function(){
+  var label=${JSON.stringify(norm)};
+  var api=${JSON.stringify(apiOrigin)};
+  var web=${JSON.stringify(webOrigin)};
+  var fallbackEns=${JSON.stringify(`${norm}.${parentDomain}`)};
+  var currentScript=document.currentScript;
+  var host=document.createElement('div');
+  host.setAttribute('data-livery-agent',label);
+  if(currentScript&&currentScript.parentNode){currentScript.parentNode.insertBefore(host,currentScript.nextSibling);}else{document.body.appendChild(host);}
+  var root=host.attachShadow?host.attachShadow({mode:'open'}):host;
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];});}
+  function render(d){
+    var a=d&&d.agent?d.agent:null;
+    var ens=a?a.ensName:fallbackEns;
+    var active=!a||a.status==='ACTIVE_LIVERY';
+    var ret=a?(a.return30dPct>=0?'+':'')+Number(a.return30dPct).toFixed(1)+'%':'Live';
+    var slip=a?(a.maxSlippageBps/100).toFixed(2)+'%':'1.00%';
+    var fee=a&&active?Number(a.feeHbar).toFixed(2)+' HBAR':'Revoked';
+    var creator=a?a.creatorName+' · '+a.creatorHandle:'Licensed AI Agent';
+    var pitch=a?a.pitch:'Verified AI trading signals settled per call via x402 on Hedera Hashgraph.';
+    var ercId=a&&a.erc8004AgentId?'ERC-8004 #'+a.erc8004AgentId:'ERC-8004';
+    var dot=active?'#16A34A':'#DC2626';
+    var statusTxt=active?'Active':'Revoked';
+    var href=web+'/agents/'+encodeURIComponent(label);
+    root.innerHTML='<style>.lv{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:340px;background:#fff;color:#0A0B0D;border:1px solid #E5E7EB;border-radius:16px;padding:18px;box-sizing:border-box;box-shadow:0 1px 3px rgba(10,11,13,.06)}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#475467}.dot{width:6px;height:6px;border-radius:999px;background:'+dot+'}.id{font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;color:#667085}.ens{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0 0 2px}.cr{font-size:12px;color:#667085;margin:0 0 10px}.pt{font-size:13px;line-height:1.45;color:#475467;margin:0 0 14px}.row{display:flex;justify-content:space-between;border-top:1px solid #F1F3F5;padding-top:12px;margin-bottom:14px}.k{font-size:11px;color:#667085}.v{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:700;color:#0A0B0D}.btn{display:block;text-align:center;text-decoration:none;background:'+(active?'#0052FF':'#E5E7EB')+';color:'+(active?'#fff':'#667085')+';font-size:13px;font-weight:600;padding:10px 14px;border-radius:999px}</style>'
+      +'<div class="lv"><div class="top"><span class="st"><span class="dot"></span>'+esc(statusTxt)+'</span><span class="id">'+esc(ercId)+'</span></div>'
+      +'<p class="ens">'+esc(ens)+'</p><p class="cr">'+esc(creator)+'</p><p class="pt">'+esc(pitch)+'</p>'
+      +'<div class="row"><div><div class="k">30d return</div><div class="v">'+esc(ret)+'</div></div><div><div class="k">Max cap</div><div class="v">'+esc(slip)+'</div></div><div><div class="k">x402 fee</div><div class="v">'+esc(fee)+'</div></div></div>'
+      +'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(active?'Unlock signal · '+esc(fee):'View revoked record')+'</a></div>';
+  }
+  render(null);
+  fetch(api+'/api/agents/'+encodeURIComponent(label),{headers:{Accept:'application/json'}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){if(d)render(d);})
+    .catch(function(){});
+})();
+`;
+
+    return reply
+      .code(200)
+      .header('Cache-Control', 'public, max-age=60')
+      .type('application/javascript; charset=utf-8')
+      .send(script);
+  });
+
   app.get('/api/ledger/audited', async () => {
     return orchestrator.getLedgerSummary();
   });
@@ -232,11 +707,32 @@ export async function buildApiServer() {
     });
     if (!settled) return;
 
+    const marketBody = (req.body ?? {}) as {
+      scoutLabel?: string;
+      amountInHbar?: number;
+      maxSlippageBps?: number;
+      simulateSlippageStress?: boolean;
+      signalOnly?: boolean;
+      skipSwap?: boolean;
+    };
     const bundle = await orchestrator.executeSixStageRound({
       mode: 'AUDITED_EXTERNAL',
       x402Wire: settled.wire,
       revenueTinybars: pricing.externalPriceTinybars,
       pricing,
+      preferredScoutLabel:
+        typeof marketBody.scoutLabel === 'string' ? marketBody.scoutLabel : undefined,
+      swapAmountHbar:
+        marketBody.amountInHbar !== undefined && Number.isFinite(Number(marketBody.amountInHbar))
+          ? Number(marketBody.amountInHbar)
+          : undefined,
+      customMaxSlippageBps:
+        marketBody.maxSlippageBps !== undefined &&
+        Number.isFinite(Number(marketBody.maxSlippageBps))
+          ? Number(marketBody.maxSlippageBps)
+          : undefined,
+      simulateSlippageStress: Boolean(marketBody.simulateSlippageStress),
+      signalOnly: Boolean(marketBody.signalOnly || marketBody.skipSwap),
     });
     return reply.code(200).send(bundle);
   });
@@ -548,9 +1044,9 @@ export async function buildApiServer() {
   });
 
   // --- Real-Time SSE Event Stream ---
-  app.get('/api/events/stream', async (_req, reply) => {
+  app.get('/api/events/stream', async (req, reply) => {
     reply.hijack();
-    sseHub.addClient(reply.raw);
+    sseHub.addClient(reply.raw, req.raw);
   });
 
   // --- ENSIP-26 Agent Discovery Endpoints (A2A + MCP metadata) ---

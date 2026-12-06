@@ -1,4 +1,4 @@
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { RoundMode, SseEvent, SseEventType } from '@livery/shared';
 
 const MAX_RECENT_EVENTS = 80;
@@ -32,7 +32,7 @@ export class SseHub {
     this.clients.clear();
   }
 
-  addClient(res: ServerResponse): void {
+  addClient(res: ServerResponse, req?: IncomingMessage): void {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
@@ -55,9 +55,21 @@ export class SseHub {
       this.writeEvent(res, evt);
     }
 
-    res.on('close', () => {
-      this.clients.delete(res);
-    });
+    const cleanup = () => {
+      if (!this.clients.delete(res)) return;
+      if (!res.writableEnded) {
+        try {
+          res.end();
+        } catch {
+          // Ignore already-closed stream
+        }
+      }
+    };
+
+    res.on('close', cleanup);
+    res.on('error', cleanup);
+    req?.on('close', cleanup);
+    req?.on('aborted', cleanup);
   }
 
   broadcast<T>(
