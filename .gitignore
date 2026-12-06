@@ -11,6 +11,7 @@ node_modules/
 # Build & Cache Artifacts
 dist/
 .next/
+next-env.d.ts
 out/
 coverage/
 .turbo/
