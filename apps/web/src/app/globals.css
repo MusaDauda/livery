@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+/* ============================================================================
+ * Livery Guild Observatory — Dual Live Design Tokens
+ * Default: Obsidian Atelier (#0C0C0E) | Alternate: Warm Vellum Ledger (#F7F6F2)
+ * Matches specs/07, specs/09 (30+ Mobbin web screens), and specs/ui-preview.html
+ * ============================================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0C0C0E;
+  --bg-sidebar: #111114;
+  --bg-surface: #151519;
+  --bg-raised: #1C1C22;
+  --bg-code: #0E0E11;
+  --bg-overlay: rgba(8, 8, 10, 0.72);
+
+  --border-subtle: #232329;
+  --border-strong: #32323C;
+
+  --text-primary: #F4F3EF;
+  --text-secondary: #A6A4AE;
+  --text-muted: #92909E;
+
+  --accent-brass: #D4A853;
+  --accent-brass-hover: #DFB768;
+  --accent-brass-soft: rgba(212, 168, 83, 0.12);
+  --btn-primary-bg: #D4A853;
+  --btn-primary-fg: #0C0C0E;
+
+  --positive: #22C55E;
+  --positive-soft: rgba(34, 197, 94, 0.12);
+  --negative: #EF4444;
+  --negative-soft: rgba(239, 68, 68, 0.13);
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+
+  --chart-grid: rgba(244, 243, 239, 0.06);
+  --chart-area-top: rgba(34, 197, 94, 0.20);
+  --chart-area-bottom: rgba(34, 197, 94, 0.0);
+  --chart-band: rgba(212, 168, 83, 0.09);
+  --shadow-sheet: -16px 0 40px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.52);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F7F6F2;
+  --bg-sidebar: #EFECE6;
+  --bg-surface: #FFFFFF;
+  --bg-raised: #F2F0EA;
+  --bg-code: #16161A;
+  --bg-overlay: rgba(22, 22, 24, 0.42);
+
+  --border-subtle: #E5E2DA;
+  --border-strong: #CFCBC0;
+
+  --text-primary: #161618;
+  --text-secondary: #525058;
+  --text-muted: #625F69;
+
+  --accent-brass: #9A6F18;
+  --accent-brass-hover: #7F5B12;
+  --accent-brass-soft: rgba(154, 111, 24, 0.10);
+  --btn-primary-bg: #161618;
+  --btn-primary-fg: #FAF9F5;
+
+  --positive: #15803D;
+  --positive-soft: rgba(21, 128, 61, 0.10);
+  --negative: #B91C1C;
+  --negative-soft: rgba(185, 28, 28, 0.10);
+  --warning: #B45309;
+  --warning-soft: rgba(180, 83, 9, 0.11);
+
+  --chart-grid: rgba(22, 22, 24, 0.06);
+  --chart-area-top: rgba(21, 128, 61, 0.16);
+  --chart-area-bottom: rgba(21, 128, 61, 0.0);
+  --chart-band: rgba(154, 111, 24, 0.09);
+  --shadow-sheet: -12px 0 32px rgba(22, 22, 24, 0.12);
+  --shadow-modal: 0 20px 48px rgba(22, 22, 24, 0.18);
+}
+
+html,
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-brass-soft);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+.mono,
+.tabular {
+  font-family: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* ---------- Persistent Shell Grid ---------- */
+.livery-app-shell {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.livery-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  padding: 18px 12px 14px;
+  z-index: 30;
+}
+
+.livery-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.livery-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 28px;
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.livery-content {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px 28px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Surfaces & Tactile Buttons ---------- */
+.livery-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.livery-btn-primary {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out), opacity 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.livery-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.livery-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.livery-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.livery-btn-secondary {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.livery-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-raised);
+}
+.livery-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.livery-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.livery-btn-danger {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background-color: var(--negative-soft);
+  color: var(--negative);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out), filter 150ms var(--ease-out);
+}
+.livery-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.livery-btn-danger:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.livery-btn-danger:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex: none;
+  display: inline-block;
+}
+
+/* ---------- Slide-over Drawer / Sheet Animations ---------- */
+@keyframes liverySlideInRight {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes liveryModalPop {
+  from {
+    transform: translateY(8px) scale(0.985);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-drawer-right {
+  animation: liverySlideInRight 220ms var(--ease-drawer) both;
+}
+
+.animate-modal-pop {
+  animation: liveryModalPop 180ms var(--ease-out) both;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+.livery-mobile-nav-trigger {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .livery-app-shell {
+    grid-template-columns: 1fr;
+  }
+  .livery-sidebar {
+    display: none;
+  }
+  .livery-mobile-nav-trigger {
+    display: inline-flex;
+  }
+  .livery-topbar,
+  .livery-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
