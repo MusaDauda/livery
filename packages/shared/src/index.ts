@@ -5,3 +5,4 @@ export * from './economics.js';
 export * from './schemas.js';
 export * from './explorers.js';
 export * from './abis/index.js';
+export { compileLiverySettlementVault, type CompiledVaultArtifact } from './compile-vault.js';
