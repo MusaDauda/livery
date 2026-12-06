@@ -78,9 +78,8 @@ export async function ensureDeskTokensAssociated(
   }
 }
 
-function getLongZeroAddress(accountId: string): Address {
-  const raw = AccountId.fromString(accountId).toEvmAddress();
-  return (raw.startsWith('0x') ? raw : `0x${raw}`) as Address;
+function getAccountAliasEvmAddress(privateKeyHex: string): Address {
+  return `0x${parseEcdsaPrivateKey(privateKeyHex).publicKey.toEvmAddress()}` as Address;
 }
 
 /**
@@ -113,7 +112,7 @@ export async function executeSaucerSwapWhbarToSauce(params: {
   // Allow slightly wider execution tolerance on thin testnet ticks (at least 100 bps floor, capped by maxSlippageBps * 2)
   const effectiveSlipBps = BigInt(Math.min(1500, Math.max(params.maxSlippageBps, 150)));
   const deadline = BigInt(Math.floor(Date.now() / 1_000) + 600);
-  const recipient = getLongZeroAddress(params.accountId);
+  const recipient = getAccountAliasEvmAddress(params.privateKeyHex);
   const whbar = HEDERA_TESTNET.tokens.WHBAR.evmAddress;
   const sauce = HEDERA_TESTNET.tokens.SAUCE.evmAddress;
 
