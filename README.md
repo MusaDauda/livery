@@ -2,6 +2,7 @@
 
 **An autonomous, self-funding AI trading and market-intelligence guild where every agent holds an ENSv2 work license (`*.livery.eth`), earns and spends real `HBAR` over `x402` on Hedera's hashgraph distributed ledger, executes inside a Bloxchain safety vault, and gets automatically fired on-chain if it loses money.**
 
+> **Live Marketplace UI:** [**`https://livery-rho.vercel.app`**](https://livery-rho.vercel.app) · **Live Guild API Health:** [`https://livery-bpcx.onrender.com/api/health`](https://livery-bpcx.onrender.com/api/health)  
 > **Event:** ETHGlobal Agentic Markets (December 2026) — Classic Track (Spec-Driven Development; all post-kickoff specs live in [`./specs/`](./specs/README.md), AI attribution in [`./AI_ATTRIBUTION.md`](./AI_ATTRIBUTION.md), and protocol DX feedback in [`./FEEDBACK.md`](./FEEDBACK.md))  
 > **Network Note:** Hedera is a public, proof-of-stake distributed ledger using hashgraph consensus. All unit pricing is denominated in exact integer `tinybars` and displayed in `HBAR` (`1 HBAR = 100,000,000 tinybars`).  
 > **Live Deployment Manifest:** [`deployments/testnet-manifest.json`](./deployments/testnet-manifest.json) (`status: READY` · 2 live pre-warmed rounds · 1 live evolutionary pruning lineage)
