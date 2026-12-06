@@ -1,13 +1,78 @@
 {
   "schema": "livery.testnet-manifest.v1",
-  "updatedAtIso": "2026-12-06T04:38:00.000Z",
-  "status": "AWAITING_BOOTSTRAP",
+  "updatedAtIso": "2026-12-06T07:18:29.268Z",
+  "status": "READY",
   "hedera": {
     "network": "testnet",
     "chainId": 296,
-    "accounts": {},
-    "topics": {},
-    "tokenAssociations": []
+    "operatorAccountId": "0.0.11756362",
+    "accounts": {
+      "desk": {
+        "accountId": "0.0.11758393",
+        "evmAddress": "0x139e5e379a2bb33faf89caa89a2b16357194b07c",
+        "createdTxId": "0.0.11756362@1796541118.835767143",
+        "associatedTokens": [
+          "0.0.1183558",
+          "0.0.15058"
+        ]
+      },
+      "alpha": {
+        "accountId": "0.0.11758394",
+        "evmAddress": "0xe8a1c77bae15a79d7dec1434d32099fd31cfdbe9",
+        "createdTxId": "0.0.11756362@1796541123.022477511",
+        "associatedTokens": []
+      },
+      "beta": {
+        "accountId": "0.0.11758395",
+        "evmAddress": "0xf58998253db305d788336d7c028ae31a4682225c",
+        "createdTxId": "0.0.11756362@1796541123.996907993",
+        "associatedTokens": []
+      },
+      "skeptic": {
+        "accountId": "0.0.11758396",
+        "evmAddress": "0xd0529129acba3bca049b319f40d96d236307ffd5",
+        "createdTxId": "0.0.11756362@1796541126.806208973",
+        "associatedTokens": []
+      },
+      "sandboxCaller": {
+        "accountId": "0.0.11758397",
+        "evmAddress": "0x09faf375fdaf3fbc80139eaf31fa24117dfdb2ca",
+        "createdTxId": "0.0.11756362@1796541125.914861630",
+        "associatedTokens": []
+      },
+      "sandboxDesk": {
+        "accountId": "0.0.11758399",
+        "evmAddress": "0xafe5734eb049d94bc60e093c721d0aacc7d3ec32",
+        "createdTxId": "0.0.11756362@1796541127.188700286",
+        "associatedTokens": [
+          "0.0.1183558",
+          "0.0.15058"
+        ]
+      }
+    },
+    "topics": {
+      "auditedLedger": "0.0.11758400",
+      "auditedDebate": "0.0.11758401",
+      "sandbox": "0.0.11758402"
+    },
+    "tokenAssociations": [
+      {
+        "accountId": "0.0.11758393",
+        "tokenIds": [
+          "0.0.1183558",
+          "0.0.15058"
+        ],
+        "txId": "0.0.11758393@1796541121.928309428"
+      },
+      {
+        "accountId": "0.0.11758399",
+        "tokenIds": [
+          "0.0.1183558",
+          "0.0.15058"
+        ],
+        "txId": "0.0.11758399@1796541130.529032582"
+      }
+    ]
   },
   "ens": {
     "network": "sepolia",
@@ -15,16 +80,178 @@
     "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
     "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
     "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
-    "agents": {},
-    "txHashes": {}
+    "parentLabel": "livery",
+    "parentDomain": "livery.eth",
+    "subregistryAddress": "0x14Bb599EFAf6AaF77B64C2Ee80037D1be0626c33",
+    "resolverAddress": "0xE60d62A13398Fdb978eC57F52f965A0Fc5Cf205B",
+    "roster": [
+      "desk",
+      "alpha",
+      "beta",
+      "skeptic"
+    ],
+    "agents": {
+      "desk": {
+        "label": "desk",
+        "ensName": "desk.livery.eth",
+        "role": "DESK_MASTER",
+        "hederaAccountId": "0.0.11758393",
+        "evmAddress": "0x139e5e379A2bb33faf89CAa89a2B16357194B07C",
+        "erc8004AgentId": "11967",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0x0f2daad9da7504540ab6821e9f73ce2213e2d5571b62ea77ddab5b3836d8f05b",
+        "erc8004MintTxHash": "0x0e55aa41929d3bf4bb4bdb658ca844a1061047c68d694787015da9390d7cb90c",
+        "recordsTxHash": "0x1adfbce9cd07d3d8e6805115ccd77e04c417dba97f6ddfc38fef5bff9097d354"
+      },
+      "alpha": {
+        "label": "alpha",
+        "ensName": "alpha.livery.eth",
+        "role": "SCOUT_MOMENTUM",
+        "hederaAccountId": "0.0.11758394",
+        "evmAddress": "0xe8a1C77BAE15a79D7DeC1434D32099FD31cFdBE9",
+        "erc8004AgentId": "11968",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0xbf6dd61a9214026ce38d3d57141e3c1a7e45e495371a76faf82f000726e1c3ea",
+        "erc8004MintTxHash": "0xa84419138c26be87804870920d1e274f97b5906a4913b98ed3230aa4f3fff909",
+        "recordsTxHash": "0xce4059aeb8783addd8a3a9d6dbb7a611d6df3f56463e630c22da6aef068755c7"
+      },
+      "beta": {
+        "label": "beta",
+        "ensName": "beta.livery.eth",
+        "role": "SCOUT_MEAN_REV",
+        "hederaAccountId": "0.0.11758395",
+        "evmAddress": "0xF58998253dB305d788336d7C028ae31A4682225C",
+        "erc8004AgentId": "11969",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0x50778f5089c358b7667b6cfcdcabe1111637e0c842ff03546c94d4b66e6c0e8a",
+        "erc8004MintTxHash": "0x4b3d57bc7eccad2334bbad1e3d29af4e3212c1e15e01e00a0409cad83cef30b9",
+        "recordsTxHash": "0x48e9a59b20e2e1c6c2a2d8f5d8fd4b34835b711724567caaddfc14d2aa6f2286"
+      },
+      "skeptic": {
+        "label": "skeptic",
+        "ensName": "skeptic.livery.eth",
+        "role": "SKEPTIC_AUDITOR",
+        "hederaAccountId": "0.0.11758396",
+        "evmAddress": "0xd0529129AcbA3BCA049b319f40D96d236307ffd5",
+        "erc8004AgentId": "11970",
+        "status": "ACTIVE_LIVERY",
+        "generation": 1,
+        "subnameTxHash": "0xd48d2748c806437320291ab1e12e6be4c3e51854c137098637a81f41f51c9b97",
+        "erc8004MintTxHash": "0xebc70711cf10fee0a6264055710d87388544034045a8619656569da264f70d59",
+        "recordsTxHash": "0x0f744d8b9a59122960aba44e389be6bae99bd4054c9387eb9f75486aa2d75afc"
+      }
+    },
+    "txHashes": {
+      "deployResolver": "0xf1fa2e6111ac0d0174e92723248c0d01ae2eb7bf77c3bc04aa1fd200d5706c99",
+      "deploySubregistry": "0x96b21ac104850132d796b5e8d19399c7152dd444f64c44495fa93e4238abda38",
+      "commitParent": "0x9f29efa3882deb8eb18a1e7ed9c7e24dda3aab95a873af463f9eae286b81c7ac",
+      "mintMockUsdc": "0xb4637ba9ffa11012bee1e32f19e728640056ec59afdb07fd52c466442c88550b",
+      "approveMockUsdc": "0x784f77305e5a09603678daf5d4c9be5e1d7f0331c5233a39296f6448969e6f5c",
+      "registerParent": "0xdda6e7fda90e0aac384472fee6c9d9d317f9b555cabea549af681a6e85203db7",
+      "setParentRoster": "0x0a2fcc7559b28dab3b6a2f906e149151502cb29af9b8ee884e942110fdf32037"
+    }
   },
   "vault": {
     "partnerSlot3": "BLOXCHAIN",
     "network": "base-sepolia",
     "chainId": 84532,
     "basicFactory": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+    "ownerAddress": "0x9aD62e4DD5C179446f2B05aD811984d78F9b6E5f",
+    "deskBroadcasterAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+    "governedAccountAddress": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+    "settlementVaultAddress": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
     "maxValueCapWei": "1000000000000000",
-    "txHashes": {}
+    "latestAllowedVaultTx": {
+      "mode": "ALLOWED_SETTLEMENT",
+      "chainId": 84532,
+      "governedAccount": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+      "callerAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+      "targetAddress": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
+      "requestedValueWei": "100000000000000",
+      "maxValueCapWei": "1000000000000000",
+      "preFlightChecks": [
+        {
+          "rule": "RBAC_CALLER_ROLE",
+          "label": "RuntimeRBAC caller role",
+          "expected": "BROADCASTER_ROLE",
+          "actual": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+          "passed": true
+        },
+        {
+          "rule": "TARGET_AND_SELECTOR_ALLOWLIST",
+          "label": "GuardController target & selector allowlist",
+          "expected": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · recordVerifiedTrade",
+          "actual": "0x0be532da8f58e79059c1d1fec953067ad1860d05 · 0x6583726c",
+          "passed": true
+        },
+        {
+          "rule": "VALUE_CAP_LIMIT",
+          "label": "Per-trade ETH cap (<= 0.0010 ETH)",
+          "expected": "<= 0.0010 ETH",
+          "actual": "0.0001 ETH",
+          "passed": true
+        }
+      ],
+      "decodedRevertReason": null,
+      "onChainOutcome": "EXECUTED",
+      "txHash": "0xf6523c492891089370e46ab14a07ca0b5aeb7f2a8a1703f4956d5cec64544650",
+      "blockNumber": "68098195",
+      "baseScanUrl": "https://sepolia.basescan.org/tx/0xf6523c492891089370e46ab14a07ca0b5aeb7f2a8a1703f4956d5cec64544650",
+      "timestampIso": "2026-12-06T07:18:27.845Z"
+    },
+    "latestBlockedRogueTx": {
+      "mode": "BLOCKED_ROGUE_DRAIN",
+      "chainId": 84532,
+      "governedAccount": "0xB97758C473e4c7879C33a5647E2663Ef22BEc5c1",
+      "callerAddress": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+      "targetAddress": "0x000000000000000000000000000000000000dEaD",
+      "requestedValueWei": "500000000000000000",
+      "maxValueCapWei": "1000000000000000",
+      "preFlightChecks": [
+        {
+          "rule": "RBAC_CALLER_ROLE",
+          "label": "RuntimeRBAC caller role",
+          "expected": "BROADCASTER_ROLE",
+          "actual": "0xF2e4b5a8e3808E439A8dc6Ee3cDA24d56AE17902",
+          "passed": true
+        },
+        {
+          "rule": "TARGET_AND_SELECTOR_ALLOWLIST",
+          "label": "GuardController target & selector allowlist",
+          "expected": "0x0be532da8f58e79059c1d1fec953067ad1860d05",
+          "actual": "0x000000000000000000000000000000000000dEaD",
+          "passed": false,
+          "failureReason": "NoPermission"
+        },
+        {
+          "rule": "VALUE_CAP_LIMIT",
+          "label": "Per-trade ETH cap (<= 0.0010 ETH)",
+          "expected": "<= 0.0010 ETH",
+          "actual": "0.5000 ETH (500x over cap)",
+          "passed": false,
+          "failureReason": "ValueExceedsCap"
+        }
+      ],
+      "decodedRevertReason": "NoPermission",
+      "onChainOutcome": "REVERTED_BY_GUARD_CONTROLLER",
+      "txHash": "0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c",
+      "blockNumber": "68098202",
+      "baseScanUrl": "https://sepolia.basescan.org/tx/0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c",
+      "timestampIso": "2026-12-06T07:18:29.264Z"
+    },
+    "txHashes": {
+      "fundBroadcaster": "0xffc99190ba4455575cd0d70b1d14be84076dd623692a28aadf9619f42f950d27",
+      "deploySettlementVault": "0xc97103f1ff773db356a7aa09b10878f13c2f2a7c895e3a3b100bc31a462aec0a",
+      "cloneGovernedAccount": "0xf85d73ae327c7637daf9279011bbb92ae9ad0334199dfbf1a2c3ed7a3b8ede35",
+      "fundGovernedAccount": "0xc2a4b7a9178a9dfbee66de28968900b10c1e06bb4b7586ee3355cf309deed3c0",
+      "configureGuardBatch": "0xf18b28d90cf06706f18843b14fb18e48060fcaa180f1f779ac19400424e72ed4",
+      "configureRoleBatch": "0x016d34234550b7ea58600683835a8ad5149d7ea061f896254a3287ec6369fbbd",
+      "initialAllowedSettlement": "0xf6523c492891089370e46ab14a07ca0b5aeb7f2a8a1703f4956d5cec64544650",
+      "initialBlockedRogue": "0x38132163429731333e68b3360deb7245c467374b355575e6058c4eacf5c4df4c"
+    }
   },
   "evolutionHistory": [],
   "latestRounds": []
